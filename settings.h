@@ -2,7 +2,6 @@
 #define POCKETBOOK_SETTINGS_H
 
 #include <inkview.h>
-#include "calendar.h"
 
 typedef enum
 {
@@ -23,11 +22,9 @@ typedef struct
   int refresh_minutes;
 } WeatherSettings;
 
-/* Start editing copies; the live settings remain unchanged until saved.
-   Google connect/disconnect take effect immediately, outside the draft. */
-void settings_begin(const WeatherSettings *current, const CalendarSettings *calendar);
+/* Start editing a copy; live settings remain unchanged until saved. */
+void settings_begin(const WeatherSettings *current);
 const WeatherSettings *settings_get_draft(void);
-const CalendarSettings *settings_get_calendar_draft(void);
 void settings_set_active(int active);
 void settings_end(void);
 

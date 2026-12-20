@@ -3,8 +3,7 @@
 
 enum { GEOCODING_MAX_RESULTS = 5 };
 
-typedef struct
-{
+typedef struct {
   char city[128];
   char region[128];
   char country[128];

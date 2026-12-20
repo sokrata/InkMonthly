@@ -1,9 +1,8 @@
-#ifndef INKDAY_I18N_H
-#define INKDAY_I18N_H
+#ifndef INKMONTHLY_I18N_H
+#define INKMONTHLY_I18N_H
 
 /* Identifiers of user-visible strings; log messages stay in English. */
-typedef enum
-{
+typedef enum {
   STR_SETTINGS,
   STR_SAVE,
   STR_CANCEL,

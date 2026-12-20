@@ -3,8 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-typedef struct
-{
+typedef struct {
   /* Firmware language key, or NULL when the firmware has no suitable text. */
   const char *system_key;
   const char *english;
@@ -28,7 +27,8 @@ static const StringEntry strings[STR_COUNT] = {
     [STR_CONNECTING] = {"@Connecting", "Connecting"},
     [STR_NETWORK_ERROR] = {"@NetworkError", "Network error"},
     [STR_TIMEOUT] = {"@TimeOutError", "Request is timed out"},
-    [STR_PREVIOUS_CONNECTION_BUSY] = {NULL, "Previous network connection is still finishing"},
+    [STR_PREVIOUS_CONNECTION_BUSY] =
+        {NULL, "Previous network connection is still finishing"},
     [STR_CANNOT_START_CONNECTION] = {NULL, "Cannot start network connection"},
     [STR_CANNOT_START_LOOKUP] = {NULL, "Cannot start location lookup"},
     [STR_SEARCH_FAILED] = {NULL, "City search failed"},
@@ -42,21 +42,28 @@ static const StringEntry strings[STR_COUNT] = {
     [STR_IP_LOCATION] = {NULL, "IP location"},
     [STR_PLEASE_WAIT] = {"@Please_wait", "Please wait..."},
     [STR_SEARCH_AND_SELECT_FIRST] = {NULL, "Search and select a city first"},
-    [STR_SETTINGS_UNREADABLE] = {NULL, "Cannot read saved settings. Select a location and save again."},
-    [STR_SETTINGS_BUSY] = {NULL, "Cannot apply settings. A weather request may still be running. Try again shortly."},
-    [STR_SETTINGS_SAVE_FAILED] = {NULL, "Cannot save settings. Previous settings were kept."},
-    [STR_SETTINGS_APPLY_FAILED] = {NULL, "Settings were saved but could not be applied. Restart the app."},
+    [STR_SETTINGS_UNREADABLE] =
+        {NULL, "Cannot read saved settings. Select a location and save again."},
+    [STR_SETTINGS_BUSY] = {NULL, "Cannot apply settings. A weather request may "
+                                 "still be running. Try again shortly."},
+    [STR_SETTINGS_SAVE_FAILED] =
+        {NULL, "Cannot save settings. Previous settings were kept."},
+    [STR_SETTINGS_APPLY_FAILED] =
+        {NULL,
+         "Settings were saved but could not be applied. Restart the app."},
     [STR_GOOGLE_CALENDAR] = {NULL, "Google Calendar"},
     [STR_CONNECT] = {NULL, "Connect"},
     [STR_DISCONNECT] = {NULL, "Disconnect"},
     [STR_NOT_CONNECTED] = {NULL, "Not connected"},
     [STR_CONNECTED] = {NULL, "Connected"},
-    [STR_WAITING_FOR_BROWSER] = {NULL, "Allow access in the browser, then return"},
+    [STR_WAITING_FOR_BROWSER] = {NULL,
+                                 "Allow access in the browser, then return"},
     [STR_SIGNING_IN] = {NULL, "Signing in..."},
     [STR_LOADING_CALENDARS] = {NULL, "Loading calendars..."},
     [STR_SIGN_IN_FAILED] = {NULL, "Sign-in failed. Try again."},
     [STR_ACCESS_DENIED] = {NULL, "Access was not granted"},
-    [STR_RECONNECT_REQUIRED] = {NULL, "Google access expired. Connect again in settings."},
+    [STR_RECONNECT_REQUIRED] =
+        {NULL, "Google access expired. Connect again in settings."},
     [STR_CALENDAR_SYNC_FAILED] = {NULL, "Cannot update the calendar"},
     [STR_CALENDAR_UNAVAILABLE] = {NULL, "Not available in this build"},
     [STR_DAYS] = {NULL, "Days"},
@@ -70,7 +77,8 @@ static const StringEntry strings[STR_COUNT] = {
 };
 
 /* Application dictionaries for strings without a firmware key.
-   Missing entries fall back to English. Machine-assisted; native review welcome. */
+   Missing entries fall back to English. Machine-assisted; native review
+   welcome. */
 
 /* Russian */
 static const char *const lang_ru[STR_COUNT] = {
@@ -88,14 +96,20 @@ static const char *const lang_ru[STR_COUNT] = {
     [STR_ENTER_CITY] = "Введите название города",
     [STR_CITY_TOO_LONG] = "Слишком длинное название города",
     [STR_SELECT_CITY] = "Выберите город:",
-    [STR_SELECT_IP_LOCATION] = "Примерное местоположение по IP: нажмите, чтобы выбрать",
+    [STR_SELECT_IP_LOCATION] =
+        "Примерное местоположение по IP: нажмите, чтобы выбрать",
     [STR_SELECTED] = "Выбрано",
     [STR_IP_LOCATION] = "По IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Сначала найдите и выберите город",
-    [STR_SETTINGS_UNREADABLE] = "Не удалось прочитать сохранённые настройки. Выберите город и сохраните снова.",
-    [STR_SETTINGS_BUSY] = "Не удалось применить настройки: идёт запрос погоды. Повторите чуть позже.",
-    [STR_SETTINGS_SAVE_FAILED] = "Не удалось сохранить настройки. Оставлены прежние.",
-    [STR_SETTINGS_APPLY_FAILED] = "Настройки сохранены, но не применены. Перезапустите приложение.",    [STR_GOOGLE_CALENDAR] = "Google Календарь",
+    [STR_SETTINGS_UNREADABLE] = "Не удалось прочитать сохранённые настройки. "
+                                "Выберите город и сохраните снова.",
+    [STR_SETTINGS_BUSY] = "Не удалось применить настройки: идёт запрос погоды. "
+                          "Повторите чуть позже.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Не удалось сохранить настройки. Оставлены прежние.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Настройки сохранены, но не применены. Перезапустите приложение.",
+    [STR_GOOGLE_CALENDAR] = "Google Календарь",
     [STR_CONNECT] = "Подключить",
     [STR_DISCONNECT] = "Отключить",
     [STR_NOT_CONNECTED] = "Не подключён",
@@ -105,7 +119,8 @@ static const char *const lang_ru[STR_COUNT] = {
     [STR_LOADING_CALENDARS] = "Загрузка календарей...",
     [STR_SIGN_IN_FAILED] = "Не удалось войти. Попробуйте снова.",
     [STR_ACCESS_DENIED] = "Доступ не предоставлен",
-    [STR_RECONNECT_REQUIRED] = "Доступ Google истёк. Подключите снова в настройках.",
+    [STR_RECONNECT_REQUIRED] =
+        "Доступ Google истёк. Подключите снова в настройках.",
     [STR_CALENDAR_SYNC_FAILED] = "Не удалось обновить календарь",
     [STR_CALENDAR_UNAVAILABLE] = "Недоступно в этой сборке",
     [STR_DAYS] = "Дней",
@@ -134,14 +149,20 @@ static const char *const lang_be[STR_COUNT] = {
     [STR_ENTER_CITY] = "Увядзіце назву горада",
     [STR_CITY_TOO_LONG] = "Занадта доўгая назва горада",
     [STR_SELECT_CITY] = "Выберыце горад:",
-    [STR_SELECT_IP_LOCATION] = "Прыблізнае месцазнаходжанне па IP: націсніце, каб выбраць",
+    [STR_SELECT_IP_LOCATION] =
+        "Прыблізнае месцазнаходжанне па IP: націсніце, каб выбраць",
     [STR_SELECTED] = "Выбрана",
     [STR_IP_LOCATION] = "Па IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Спачатку знайдзіце і выберыце горад",
-    [STR_SETTINGS_UNREADABLE] = "Не ўдалося прачытаць захаваныя налады. Выберыце горад і захавайце зноў.",
-    [STR_SETTINGS_BUSY] = "Не ўдалося ўжыць налады: ідзе запыт надвор'я. Паўтарыце крыху пазней.",
-    [STR_SETTINGS_SAVE_FAILED] = "Не ўдалося захаваць налады. Пакінуты папярэднія.",
-    [STR_SETTINGS_APPLY_FAILED] = "Налады захаваны, але не ўжыты. Перазапусціце праграму.",    [STR_GOOGLE_CALENDAR] = "Google Каляндар",
+    [STR_SETTINGS_UNREADABLE] = "Не ўдалося прачытаць захаваныя налады. "
+                                "Выберыце горад і захавайце зноў.",
+    [STR_SETTINGS_BUSY] =
+        "Не ўдалося ўжыць налады: ідзе запыт надвор'я. Паўтарыце крыху пазней.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Не ўдалося захаваць налады. Пакінуты папярэднія.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Налады захаваны, але не ўжыты. Перазапусціце праграму.",
+    [STR_GOOGLE_CALENDAR] = "Google Каляндар",
     [STR_CONNECT] = "Падключыць",
     [STR_DISCONNECT] = "Адключыць",
     [STR_NOT_CONNECTED] = "Не падключаны",
@@ -151,7 +172,8 @@ static const char *const lang_be[STR_COUNT] = {
     [STR_LOADING_CALENDARS] = "Загрузка каляндароў...",
     [STR_SIGN_IN_FAILED] = "Не ўдалося ўвайсці. Паспрабуйце зноў.",
     [STR_ACCESS_DENIED] = "Доступ не дадзены",
-    [STR_RECONNECT_REQUIRED] = "Доступ Google скончыўся. Падключыце зноў у наладах.",
+    [STR_RECONNECT_REQUIRED] =
+        "Доступ Google скончыўся. Падключыце зноў у наладах.",
     [STR_CALENDAR_SYNC_FAILED] = "Не ўдалося абнавіць каляндар",
     [STR_CALENDAR_UNAVAILABLE] = "Недаступна ў гэтай зборцы",
     [STR_DAYS] = "Дзён",
@@ -173,21 +195,28 @@ static const char *const lang_uk[STR_COUNT] = {
     [STR_DETECTING] = "Визначення...",
     [STR_DETECTING_LOCATION] = "Визначення місцезнаходження...",
     [STR_PREVIOUS_CONNECTION_BUSY] = "Попереднє підключення ще не завершено",
-    [STR_CANNOT_START_CONNECTION] = "Не вдалося розпочати підключення до мережі",
+    [STR_CANNOT_START_CONNECTION] =
+        "Не вдалося розпочати підключення до мережі",
     [STR_CANNOT_START_LOOKUP] = "Не вдалося розпочати пошук місцезнаходження",
     [STR_SEARCH_FAILED] = "Помилка пошуку міста",
     [STR_LOCATION_NOT_DETECTED] = "Не вдалося визначити місто",
     [STR_ENTER_CITY] = "Введіть назву міста",
     [STR_CITY_TOO_LONG] = "Задовга назва міста",
     [STR_SELECT_CITY] = "Виберіть місто:",
-    [STR_SELECT_IP_LOCATION] = "Приблизне місцезнаходження за IP: торкніться, щоб вибрати",
+    [STR_SELECT_IP_LOCATION] =
+        "Приблизне місцезнаходження за IP: торкніться, щоб вибрати",
     [STR_SELECTED] = "Вибрано",
     [STR_IP_LOCATION] = "За IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Спочатку знайдіть і виберіть місто",
-    [STR_SETTINGS_UNREADABLE] = "Не вдалося прочитати збережені налаштування. Виберіть місто і збережіть знову.",
-    [STR_SETTINGS_BUSY] = "Не вдалося застосувати налаштування: триває запит погоди. Спробуйте трохи пізніше.",
-    [STR_SETTINGS_SAVE_FAILED] = "Не вдалося зберегти налаштування. Залишено попередні.",
-    [STR_SETTINGS_APPLY_FAILED] = "Налаштування збережено, але не застосовано. Перезапустіть застосунок.",    [STR_GOOGLE_CALENDAR] = "Google Календар",
+    [STR_SETTINGS_UNREADABLE] = "Не вдалося прочитати збережені налаштування. "
+                                "Виберіть місто і збережіть знову.",
+    [STR_SETTINGS_BUSY] = "Не вдалося застосувати налаштування: триває запит "
+                          "погоди. Спробуйте трохи пізніше.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Не вдалося зберегти налаштування. Залишено попередні.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Налаштування збережено, але не застосовано. Перезапустіть застосунок.",
+    [STR_GOOGLE_CALENDAR] = "Google Календар",
     [STR_CONNECT] = "Підключити",
     [STR_DISCONNECT] = "Відключити",
     [STR_NOT_CONNECTED] = "Не підключено",
@@ -197,7 +226,8 @@ static const char *const lang_uk[STR_COUNT] = {
     [STR_LOADING_CALENDARS] = "Завантаження календарів...",
     [STR_SIGN_IN_FAILED] = "Не вдалося увійти. Спробуйте ще раз.",
     [STR_ACCESS_DENIED] = "Доступ не надано",
-    [STR_RECONNECT_REQUIRED] = "Доступ Google закінчився. Підключіть знову в налаштуваннях.",
+    [STR_RECONNECT_REQUIRED] =
+        "Доступ Google закінчився. Підключіть знову в налаштуваннях.",
     [STR_CALENDAR_SYNC_FAILED] = "Не вдалося оновити календар",
     [STR_CALENDAR_UNAVAILABLE] = "Недоступно в цій збірці",
     [STR_DAYS] = "Днів",
@@ -218,7 +248,8 @@ static const char *const lang_pl[STR_COUNT] = {
     [STR_DETECT_BY_IP] = "Wykryj po IP",
     [STR_DETECTING] = "Wykrywanie...",
     [STR_DETECTING_LOCATION] = "Wykrywanie lokalizacji...",
-    [STR_PREVIOUS_CONNECTION_BUSY] = "Poprzednie połączenie jeszcze się nie zakończyło",
+    [STR_PREVIOUS_CONNECTION_BUSY] =
+        "Poprzednie połączenie jeszcze się nie zakończyło",
     [STR_CANNOT_START_CONNECTION] = "Nie można nawiązać połączenia z siecią",
     [STR_CANNOT_START_LOOKUP] = "Nie można rozpocząć wyszukiwania lokalizacji",
     [STR_SEARCH_FAILED] = "Błąd wyszukiwania miasta",
@@ -226,14 +257,20 @@ static const char *const lang_pl[STR_COUNT] = {
     [STR_ENTER_CITY] = "Wpisz nazwę miasta",
     [STR_CITY_TOO_LONG] = "Nazwa miasta jest za długa",
     [STR_SELECT_CITY] = "Wybierz miasto:",
-    [STR_SELECT_IP_LOCATION] = "Przybliżona lokalizacja z IP: dotknij, aby wybrać",
+    [STR_SELECT_IP_LOCATION] =
+        "Przybliżona lokalizacja z IP: dotknij, aby wybrać",
     [STR_SELECTED] = "Wybrano",
     [STR_IP_LOCATION] = "Z IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Najpierw wyszukaj i wybierz miasto",
-    [STR_SETTINGS_UNREADABLE] = "Nie można odczytać zapisanych ustawień. Wybierz miasto i zapisz ponownie.",
-    [STR_SETTINGS_BUSY] = "Nie można zastosować ustawień: trwa pobieranie pogody. Spróbuj za chwilę.",
-    [STR_SETTINGS_SAVE_FAILED] = "Nie można zapisać ustawień. Zachowano poprzednie.",
-    [STR_SETTINGS_APPLY_FAILED] = "Ustawienia zapisano, ale nie zastosowano. Uruchom aplikację ponownie.",    [STR_GOOGLE_CALENDAR] = "Kalendarz Google",
+    [STR_SETTINGS_UNREADABLE] = "Nie można odczytać zapisanych ustawień. "
+                                "Wybierz miasto i zapisz ponownie.",
+    [STR_SETTINGS_BUSY] = "Nie można zastosować ustawień: trwa pobieranie "
+                          "pogody. Spróbuj za chwilę.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Nie można zapisać ustawień. Zachowano poprzednie.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Ustawienia zapisano, ale nie zastosowano. Uruchom aplikację ponownie.",
+    [STR_GOOGLE_CALENDAR] = "Kalendarz Google",
     [STR_CONNECT] = "Połącz",
     [STR_DISCONNECT] = "Rozłącz",
     [STR_NOT_CONNECTED] = "Nie połączono",
@@ -243,7 +280,8 @@ static const char *const lang_pl[STR_COUNT] = {
     [STR_LOADING_CALENDARS] = "Wczytywanie kalendarzy...",
     [STR_SIGN_IN_FAILED] = "Logowanie nie powiodło się. Spróbuj ponownie.",
     [STR_ACCESS_DENIED] = "Nie udzielono dostępu",
-    [STR_RECONNECT_REQUIRED] = "Dostęp Google wygasł. Połącz ponownie w ustawieniach.",
+    [STR_RECONNECT_REQUIRED] =
+        "Dostęp Google wygasł. Połącz ponownie w ustawieniach.",
     [STR_CALENDAR_SYNC_FAILED] = "Nie można zaktualizować kalendarza",
     [STR_CALENDAR_UNAVAILABLE] = "Niedostępne w tej wersji",
     [STR_DAYS] = "Dni",
@@ -264,32 +302,44 @@ static const char *const lang_de[STR_COUNT] = {
     [STR_DETECT_BY_IP] = "Per IP ermitteln",
     [STR_DETECTING] = "Ermittlung...",
     [STR_DETECTING_LOCATION] = "Standort wird ermittelt...",
-    [STR_PREVIOUS_CONNECTION_BUSY] = "Vorherige Netzwerkverbindung wird noch beendet",
-    [STR_CANNOT_START_CONNECTION] = "Netzwerkverbindung kann nicht gestartet werden",
+    [STR_PREVIOUS_CONNECTION_BUSY] =
+        "Vorherige Netzwerkverbindung wird noch beendet",
+    [STR_CANNOT_START_CONNECTION] =
+        "Netzwerkverbindung kann nicht gestartet werden",
     [STR_CANNOT_START_LOOKUP] = "Standortsuche kann nicht gestartet werden",
     [STR_SEARCH_FAILED] = "Stadtsuche fehlgeschlagen",
     [STR_LOCATION_NOT_DETECTED] = "Stadt konnte nicht ermittelt werden",
     [STR_ENTER_CITY] = "Stadtnamen eingeben",
     [STR_CITY_TOO_LONG] = "Stadtname ist zu lang",
     [STR_SELECT_CITY] = "Stadt auswählen:",
-    [STR_SELECT_IP_LOCATION] = "Ungefährer Standort per IP: zum Auswählen tippen",
+    [STR_SELECT_IP_LOCATION] =
+        "Ungefährer Standort per IP: zum Auswählen tippen",
     [STR_SELECTED] = "Ausgewählt",
     [STR_IP_LOCATION] = "Per IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Zuerst eine Stadt suchen und auswählen",
-    [STR_SETTINGS_UNREADABLE] = "Gespeicherte Einstellungen können nicht gelesen werden. Stadt auswählen und erneut speichern.",
-    [STR_SETTINGS_BUSY] = "Einstellungen können nicht übernommen werden: Wetterabfrage läuft. Bitte gleich erneut versuchen.",
-    [STR_SETTINGS_SAVE_FAILED] = "Einstellungen können nicht gespeichert werden. Vorherige Einstellungen bleiben erhalten.",
-    [STR_SETTINGS_APPLY_FAILED] = "Einstellungen gespeichert, aber nicht übernommen. App neu starten.",    [STR_GOOGLE_CALENDAR] = "Google Kalender",
+    [STR_SETTINGS_UNREADABLE] =
+        "Gespeicherte Einstellungen können nicht gelesen werden. Stadt "
+        "auswählen und erneut speichern.",
+    [STR_SETTINGS_BUSY] = "Einstellungen können nicht übernommen werden: "
+                          "Wetterabfrage läuft. Bitte gleich erneut versuchen.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Einstellungen können nicht gespeichert werden. Vorherige "
+        "Einstellungen bleiben erhalten.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Einstellungen gespeichert, aber nicht übernommen. App neu starten.",
+    [STR_GOOGLE_CALENDAR] = "Google Kalender",
     [STR_CONNECT] = "Verbinden",
     [STR_DISCONNECT] = "Trennen",
     [STR_NOT_CONNECTED] = "Nicht verbunden",
     [STR_CONNECTED] = "Verbunden",
-    [STR_WAITING_FOR_BROWSER] = "Zugriff im Browser erlauben, dann zurückkehren",
+    [STR_WAITING_FOR_BROWSER] =
+        "Zugriff im Browser erlauben, dann zurückkehren",
     [STR_SIGNING_IN] = "Anmeldung...",
     [STR_LOADING_CALENDARS] = "Kalender werden geladen...",
     [STR_SIGN_IN_FAILED] = "Anmeldung fehlgeschlagen. Erneut versuchen.",
     [STR_ACCESS_DENIED] = "Zugriff wurde nicht gewährt",
-    [STR_RECONNECT_REQUIRED] = "Google-Zugriff abgelaufen. In den Einstellungen neu verbinden.",
+    [STR_RECONNECT_REQUIRED] =
+        "Google-Zugriff abgelaufen. In den Einstellungen neu verbinden.",
     [STR_CALENDAR_SYNC_FAILED] = "Kalender kann nicht aktualisiert werden",
     [STR_CALENDAR_UNAVAILABLE] = "In diesem Build nicht verfügbar",
     [STR_DAYS] = "Tage",
@@ -310,7 +360,8 @@ static const char *const lang_fr[STR_COUNT] = {
     [STR_DETECT_BY_IP] = "Détecter par IP",
     [STR_DETECTING] = "Détection...",
     [STR_DETECTING_LOCATION] = "Détection de la position...",
-    [STR_PREVIOUS_CONNECTION_BUSY] = "La connexion réseau précédente n'est pas terminée",
+    [STR_PREVIOUS_CONNECTION_BUSY] =
+        "La connexion réseau précédente n'est pas terminée",
     [STR_CANNOT_START_CONNECTION] = "Impossible de lancer la connexion réseau",
     [STR_CANNOT_START_LOOKUP] = "Impossible de lancer la recherche de position",
     [STR_SEARCH_FAILED] = "Échec de la recherche de ville",
@@ -318,24 +369,34 @@ static const char *const lang_fr[STR_COUNT] = {
     [STR_ENTER_CITY] = "Saisissez le nom d'une ville",
     [STR_CITY_TOO_LONG] = "Nom de ville trop long",
     [STR_SELECT_CITY] = "Choisissez une ville :",
-    [STR_SELECT_IP_LOCATION] = "Position approximative par IP : touchez pour choisir",
+    [STR_SELECT_IP_LOCATION] =
+        "Position approximative par IP : touchez pour choisir",
     [STR_SELECTED] = "Sélectionné",
     [STR_IP_LOCATION] = "Par IP",
-    [STR_SEARCH_AND_SELECT_FIRST] = "Recherchez et choisissez d'abord une ville",
-    [STR_SETTINGS_UNREADABLE] = "Impossible de lire les paramètres enregistrés. Choisissez une ville et enregistrez à nouveau.",
-    [STR_SETTINGS_BUSY] = "Impossible d'appliquer les paramètres : requête météo en cours. Réessayez dans un instant.",
-    [STR_SETTINGS_SAVE_FAILED] = "Impossible d'enregistrer les paramètres. Les précédents sont conservés.",
-    [STR_SETTINGS_APPLY_FAILED] = "Paramètres enregistrés mais non appliqués. Redémarrez l'application.",    [STR_GOOGLE_CALENDAR] = "Google Agenda",
+    [STR_SEARCH_AND_SELECT_FIRST] =
+        "Recherchez et choisissez d'abord une ville",
+    [STR_SETTINGS_UNREADABLE] =
+        "Impossible de lire les paramètres enregistrés. Choisissez une ville "
+        "et enregistrez à nouveau.",
+    [STR_SETTINGS_BUSY] = "Impossible d'appliquer les paramètres : requête "
+                          "météo en cours. Réessayez dans un instant.",
+    [STR_SETTINGS_SAVE_FAILED] = "Impossible d'enregistrer les paramètres. Les "
+                                 "précédents sont conservés.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Paramètres enregistrés mais non appliqués. Redémarrez l'application.",
+    [STR_GOOGLE_CALENDAR] = "Google Agenda",
     [STR_CONNECT] = "Connecter",
     [STR_DISCONNECT] = "Déconnecter",
     [STR_NOT_CONNECTED] = "Non connecté",
     [STR_CONNECTED] = "Connecté",
-    [STR_WAITING_FOR_BROWSER] = "Autorisez l'accès dans le navigateur, puis revenez",
+    [STR_WAITING_FOR_BROWSER] =
+        "Autorisez l'accès dans le navigateur, puis revenez",
     [STR_SIGNING_IN] = "Connexion...",
     [STR_LOADING_CALENDARS] = "Chargement des agendas...",
     [STR_SIGN_IN_FAILED] = "Échec de la connexion. Réessayez.",
     [STR_ACCESS_DENIED] = "Accès non accordé",
-    [STR_RECONNECT_REQUIRED] = "L'accès Google a expiré. Reconnectez-vous dans les paramètres.",
+    [STR_RECONNECT_REQUIRED] =
+        "L'accès Google a expiré. Reconnectez-vous dans les paramètres.",
     [STR_CALENDAR_SYNC_FAILED] = "Impossible de mettre à jour l'agenda",
     [STR_CALENDAR_UNAVAILABLE] = "Indisponible dans cette version",
     [STR_DAYS] = "Jours",
@@ -356,7 +417,8 @@ static const char *const lang_es[STR_COUNT] = {
     [STR_DETECT_BY_IP] = "Detectar por IP",
     [STR_DETECTING] = "Detectando...",
     [STR_DETECTING_LOCATION] = "Detectando ubicación...",
-    [STR_PREVIOUS_CONNECTION_BUSY] = "La conexión de red anterior aún no ha terminado",
+    [STR_PREVIOUS_CONNECTION_BUSY] =
+        "La conexión de red anterior aún no ha terminado",
     [STR_CANNOT_START_CONNECTION] = "No se puede iniciar la conexión de red",
     [STR_CANNOT_START_LOOKUP] = "No se puede iniciar la búsqueda de ubicación",
     [STR_SEARCH_FAILED] = "Error al buscar la ciudad",
@@ -364,14 +426,20 @@ static const char *const lang_es[STR_COUNT] = {
     [STR_ENTER_CITY] = "Introduce el nombre de una ciudad",
     [STR_CITY_TOO_LONG] = "El nombre de la ciudad es demasiado largo",
     [STR_SELECT_CITY] = "Selecciona una ciudad:",
-    [STR_SELECT_IP_LOCATION] = "Ubicación aproximada por IP: toca para seleccionar",
+    [STR_SELECT_IP_LOCATION] =
+        "Ubicación aproximada por IP: toca para seleccionar",
     [STR_SELECTED] = "Seleccionado",
     [STR_IP_LOCATION] = "Por IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Primero busca y selecciona una ciudad",
-    [STR_SETTINGS_UNREADABLE] = "No se pueden leer los ajustes guardados. Selecciona una ciudad y guarda de nuevo.",
-    [STR_SETTINGS_BUSY] = "No se pueden aplicar los ajustes: hay una consulta del tiempo en curso. Inténtalo en un momento.",
-    [STR_SETTINGS_SAVE_FAILED] = "No se pueden guardar los ajustes. Se mantienen los anteriores.",
-    [STR_SETTINGS_APPLY_FAILED] = "Ajustes guardados, pero no aplicados. Reinicia la aplicación.",    [STR_GOOGLE_CALENDAR] = "Google Calendar",
+    [STR_SETTINGS_UNREADABLE] = "No se pueden leer los ajustes guardados. "
+                                "Selecciona una ciudad y guarda de nuevo.",
+    [STR_SETTINGS_BUSY] = "No se pueden aplicar los ajustes: hay una consulta "
+                          "del tiempo en curso. Inténtalo en un momento.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "No se pueden guardar los ajustes. Se mantienen los anteriores.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Ajustes guardados, pero no aplicados. Reinicia la aplicación.",
+    [STR_GOOGLE_CALENDAR] = "Google Calendar",
     [STR_CONNECT] = "Conectar",
     [STR_DISCONNECT] = "Desconectar",
     [STR_NOT_CONNECTED] = "No conectado",
@@ -381,7 +449,8 @@ static const char *const lang_es[STR_COUNT] = {
     [STR_LOADING_CALENDARS] = "Cargando calendarios...",
     [STR_SIGN_IN_FAILED] = "Error al iniciar sesión. Inténtalo de nuevo.",
     [STR_ACCESS_DENIED] = "No se concedió el acceso",
-    [STR_RECONNECT_REQUIRED] = "El acceso a Google caducó. Vuelve a conectar en ajustes.",
+    [STR_RECONNECT_REQUIRED] =
+        "El acceso a Google caducó. Vuelve a conectar en ajustes.",
     [STR_CALENDAR_SYNC_FAILED] = "No se puede actualizar el calendario",
     [STR_CALENDAR_UNAVAILABLE] = "No disponible en esta versión",
     [STR_DAYS] = "Días",
@@ -402,22 +471,31 @@ static const char *const lang_it[STR_COUNT] = {
     [STR_DETECT_BY_IP] = "Rileva da IP",
     [STR_DETECTING] = "Rilevamento...",
     [STR_DETECTING_LOCATION] = "Rilevamento posizione...",
-    [STR_PREVIOUS_CONNECTION_BUSY] = "La connessione di rete precedente non è ancora terminata",
-    [STR_CANNOT_START_CONNECTION] = "Impossibile avviare la connessione di rete",
-    [STR_CANNOT_START_LOOKUP] = "Impossibile avviare la ricerca della posizione",
+    [STR_PREVIOUS_CONNECTION_BUSY] =
+        "La connessione di rete precedente non è ancora terminata",
+    [STR_CANNOT_START_CONNECTION] =
+        "Impossibile avviare la connessione di rete",
+    [STR_CANNOT_START_LOOKUP] =
+        "Impossibile avviare la ricerca della posizione",
     [STR_SEARCH_FAILED] = "Ricerca della città non riuscita",
     [STR_LOCATION_NOT_DETECTED] = "Impossibile rilevare la città",
     [STR_ENTER_CITY] = "Inserisci il nome di una città",
     [STR_CITY_TOO_LONG] = "Nome della città troppo lungo",
     [STR_SELECT_CITY] = "Seleziona una città:",
-    [STR_SELECT_IP_LOCATION] = "Posizione approssimativa da IP: tocca per selezionare",
+    [STR_SELECT_IP_LOCATION] =
+        "Posizione approssimativa da IP: tocca per selezionare",
     [STR_SELECTED] = "Selezionato",
     [STR_IP_LOCATION] = "Da IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Prima cerca e seleziona una città",
-    [STR_SETTINGS_UNREADABLE] = "Impossibile leggere le impostazioni salvate. Seleziona una città e salva di nuovo.",
-    [STR_SETTINGS_BUSY] = "Impossibile applicare le impostazioni: richiesta meteo in corso. Riprova tra poco.",
-    [STR_SETTINGS_SAVE_FAILED] = "Impossibile salvare le impostazioni. Mantenute quelle precedenti.",
-    [STR_SETTINGS_APPLY_FAILED] = "Impostazioni salvate ma non applicate. Riavvia l'app.",    [STR_GOOGLE_CALENDAR] = "Google Calendar",
+    [STR_SETTINGS_UNREADABLE] = "Impossibile leggere le impostazioni salvate. "
+                                "Seleziona una città e salva di nuovo.",
+    [STR_SETTINGS_BUSY] = "Impossibile applicare le impostazioni: richiesta "
+                          "meteo in corso. Riprova tra poco.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Impossibile salvare le impostazioni. Mantenute quelle precedenti.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Impostazioni salvate ma non applicate. Riavvia l'app.",
+    [STR_GOOGLE_CALENDAR] = "Google Calendar",
     [STR_CONNECT] = "Connetti",
     [STR_DISCONNECT] = "Disconnetti",
     [STR_NOT_CONNECTED] = "Non connesso",
@@ -427,7 +505,8 @@ static const char *const lang_it[STR_COUNT] = {
     [STR_LOADING_CALENDARS] = "Caricamento calendari...",
     [STR_SIGN_IN_FAILED] = "Accesso non riuscito. Riprova.",
     [STR_ACCESS_DENIED] = "Accesso non concesso",
-    [STR_RECONNECT_REQUIRED] = "Accesso Google scaduto. Riconnetti nelle impostazioni.",
+    [STR_RECONNECT_REQUIRED] =
+        "Accesso Google scaduto. Riconnetti nelle impostazioni.",
     [STR_CALENDAR_SYNC_FAILED] = "Impossibile aggiornare il calendario",
     [STR_CALENDAR_UNAVAILABLE] = "Non disponibile in questa build",
     [STR_DAYS] = "Giorni",
@@ -448,7 +527,8 @@ static const char *const lang_nl[STR_COUNT] = {
     [STR_DETECT_BY_IP] = "Via IP bepalen",
     [STR_DETECTING] = "Bepalen...",
     [STR_DETECTING_LOCATION] = "Locatie bepalen...",
-    [STR_PREVIOUS_CONNECTION_BUSY] = "Vorige netwerkverbinding wordt nog afgerond",
+    [STR_PREVIOUS_CONNECTION_BUSY] =
+        "Vorige netwerkverbinding wordt nog afgerond",
     [STR_CANNOT_START_CONNECTION] = "Kan netwerkverbinding niet starten",
     [STR_CANNOT_START_LOOKUP] = "Kan locatie zoeken niet starten",
     [STR_SEARCH_FAILED] = "Zoeken naar stad mislukt",
@@ -460,10 +540,15 @@ static const char *const lang_nl[STR_COUNT] = {
     [STR_SELECTED] = "Gekozen",
     [STR_IP_LOCATION] = "Via IP",
     [STR_SEARCH_AND_SELECT_FIRST] = "Zoek en kies eerst een stad",
-    [STR_SETTINGS_UNREADABLE] = "Kan opgeslagen instellingen niet lezen. Kies een stad en sla opnieuw op.",
-    [STR_SETTINGS_BUSY] = "Kan instellingen niet toepassen: weergegevens worden opgehaald. Probeer het zo opnieuw.",
-    [STR_SETTINGS_SAVE_FAILED] = "Kan instellingen niet opslaan. Vorige instellingen behouden.",
-    [STR_SETTINGS_APPLY_FAILED] = "Instellingen opgeslagen maar niet toegepast. Start de app opnieuw.",    [STR_GOOGLE_CALENDAR] = "Google Agenda",
+    [STR_SETTINGS_UNREADABLE] = "Kan opgeslagen instellingen niet lezen. Kies "
+                                "een stad en sla opnieuw op.",
+    [STR_SETTINGS_BUSY] = "Kan instellingen niet toepassen: weergegevens "
+                          "worden opgehaald. Probeer het zo opnieuw.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Kan instellingen niet opslaan. Vorige instellingen behouden.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Instellingen opgeslagen maar niet toegepast. Start de app opnieuw.",
+    [STR_GOOGLE_CALENDAR] = "Google Agenda",
     [STR_CONNECT] = "Verbinden",
     [STR_DISCONNECT] = "Ontkoppelen",
     [STR_NOT_CONNECTED] = "Niet verbonden",
@@ -473,7 +558,8 @@ static const char *const lang_nl[STR_COUNT] = {
     [STR_LOADING_CALENDARS] = "Agenda's laden...",
     [STR_SIGN_IN_FAILED] = "Aanmelden mislukt. Probeer opnieuw.",
     [STR_ACCESS_DENIED] = "Toegang niet verleend",
-    [STR_RECONNECT_REQUIRED] = "Google-toegang verlopen. Verbind opnieuw in de instellingen.",
+    [STR_RECONNECT_REQUIRED] =
+        "Google-toegang verlopen. Verbind opnieuw in de instellingen.",
     [STR_CALENDAR_SYNC_FAILED] = "Kan de agenda niet bijwerken",
     [STR_CALENDAR_UNAVAILABLE] = "Niet beschikbaar in deze build",
     [STR_DAYS] = "Dagen",
@@ -506,20 +592,27 @@ static const char *const lang_tr[STR_COUNT] = {
     [STR_SELECTED] = "Seçildi",
     [STR_IP_LOCATION] = "IP ile",
     [STR_SEARCH_AND_SELECT_FIRST] = "Önce bir şehir arayıp seçin",
-    [STR_SETTINGS_UNREADABLE] = "Kayıtlı ayarlar okunamıyor. Bir şehir seçip yeniden kaydedin.",
-    [STR_SETTINGS_BUSY] = "Ayarlar uygulanamıyor: hava durumu isteği sürüyor. Biraz sonra tekrar deneyin.",
-    [STR_SETTINGS_SAVE_FAILED] = "Ayarlar kaydedilemiyor. Önceki ayarlar korundu.",
-    [STR_SETTINGS_APPLY_FAILED] = "Ayarlar kaydedildi ancak uygulanamadı. Uygulamayı yeniden başlatın.",    [STR_GOOGLE_CALENDAR] = "Google Takvim",
+    [STR_SETTINGS_UNREADABLE] =
+        "Kayıtlı ayarlar okunamıyor. Bir şehir seçip yeniden kaydedin.",
+    [STR_SETTINGS_BUSY] = "Ayarlar uygulanamıyor: hava durumu isteği sürüyor. "
+                          "Biraz sonra tekrar deneyin.",
+    [STR_SETTINGS_SAVE_FAILED] =
+        "Ayarlar kaydedilemiyor. Önceki ayarlar korundu.",
+    [STR_SETTINGS_APPLY_FAILED] =
+        "Ayarlar kaydedildi ancak uygulanamadı. Uygulamayı yeniden başlatın.",
+    [STR_GOOGLE_CALENDAR] = "Google Takvim",
     [STR_CONNECT] = "Bağlan",
     [STR_DISCONNECT] = "Bağlantıyı kes",
     [STR_NOT_CONNECTED] = "Bağlı değil",
     [STR_CONNECTED] = "Bağlı",
-    [STR_WAITING_FOR_BROWSER] = "Tarayıcıda erişime izin verin, sonra geri dönün",
+    [STR_WAITING_FOR_BROWSER] =
+        "Tarayıcıda erişime izin verin, sonra geri dönün",
     [STR_SIGNING_IN] = "Oturum açılıyor...",
     [STR_LOADING_CALENDARS] = "Takvimler yükleniyor...",
     [STR_SIGN_IN_FAILED] = "Oturum açılamadı. Tekrar deneyin.",
     [STR_ACCESS_DENIED] = "Erişim izni verilmedi",
-    [STR_RECONNECT_REQUIRED] = "Google erişiminin süresi doldu. Ayarlardan yeniden bağlanın.",
+    [STR_RECONNECT_REQUIRED] =
+        "Google erişiminin süresi doldu. Ayarlardan yeniden bağlanın.",
     [STR_CALENDAR_SYNC_FAILED] = "Takvim güncellenemiyor",
     [STR_CALENDAR_UNAVAILABLE] = "Bu sürümde kullanılamıyor",
     [STR_DAYS] = "Gün",
@@ -555,7 +648,8 @@ static const char *const lang_zh[STR_COUNT] = {
     [STR_SETTINGS_UNREADABLE] = "无法读取已保存的设置。请选择城市并重新保存。",
     [STR_SETTINGS_BUSY] = "无法应用设置：天气请求正在进行。请稍后重试。",
     [STR_SETTINGS_SAVE_FAILED] = "无法保存设置。已保留之前的设置。",
-    [STR_SETTINGS_APPLY_FAILED] = "设置已保存但未能应用。请重新启动应用。",    [STR_GOOGLE_CALENDAR] = "Google 日历",
+    [STR_SETTINGS_APPLY_FAILED] = "设置已保存但未能应用。请重新启动应用。",
+    [STR_GOOGLE_CALENDAR] = "Google 日历",
     [STR_CONNECT] = "连接",
     [STR_DISCONNECT] = "断开连接",
     [STR_NOT_CONNECTED] = "未连接",
@@ -578,41 +672,29 @@ static const char *const lang_zh[STR_COUNT] = {
     [STR_NO_CALENDARS] = "连接后将显示日历",
 };
 
-typedef struct
-{
+typedef struct {
   const char *code;
   const char *const *texts;
 } Language;
 
 static const Language languages[] = {
-    {"ru", lang_ru},
-    {"be", lang_be},
-    {"uk", lang_uk},
-    {"pl", lang_pl},
-    {"de", lang_de},
-    {"fr", lang_fr},
-    {"es", lang_es},
-    {"it", lang_it},
-    {"nl", lang_nl},
-    {"tr", lang_tr},
-    {"zh", lang_zh},
+    {"ru", lang_ru}, {"be", lang_be}, {"uk", lang_uk}, {"pl", lang_pl},
+    {"de", lang_de}, {"fr", lang_fr}, {"es", lang_es}, {"it", lang_it},
+    {"nl", lang_nl}, {"tr", lang_tr}, {"zh", lang_zh},
 };
 
 static const char *const *current_texts;
 
 static char loaded_code[16];
 
-void i18n_set_language(const char *code)
-{
-  if (code == NULL || code[0] == '\0')
-  {
+void i18n_set_language(const char *code) {
+  if (code == NULL || code[0] == '\0') {
     code = "en";
   }
 
   /* InkView reads the firmware dictionary only at startup; reload it when the
-     reader language changed while InkDay was in the background. */
-  if (strcmp(code, loaded_code) != 0)
-  {
+     reader language changed while InkMonthly was in the background. */
+  if (strcmp(code, loaded_code) != 0) {
     LoadLanguage(code);
     snprintf(loaded_code, sizeof(loaded_code), "%s", code);
     fprintf(stderr, "i18n: language %s\n", code);
@@ -622,37 +704,33 @@ void i18n_set_language(const char *code)
 
   /* Accept both "ru" and regional forms such as "pt_br" or "zh-cn". */
   const size_t length = strcspn(code, "_-");
-  for (size_t i = 0; i < sizeof(languages) / sizeof(languages[0]); ++i)
-  {
-    if (strlen(languages[i].code) == length && strncmp(code, languages[i].code, length) == 0)
-    {
+  for (size_t i = 0; i < sizeof(languages) / sizeof(languages[0]); ++i) {
+    if (strlen(languages[i].code) == length &&
+        strncmp(code, languages[i].code, length) == 0) {
       current_texts = languages[i].texts;
       return;
     }
   }
 }
 
-const char *tr(StringId id)
-{
-  if ((unsigned)id >= STR_COUNT || strings[id].english == NULL)
-  {
+const char *tr(StringId id) {
+  if ((unsigned)id >= STR_COUNT || strings[id].english == NULL) {
     fprintf(stderr, "i18n: unknown string id %d\n", (int)id);
     return "?";
   }
 
   const StringEntry *entry = &strings[id];
-  if (entry->system_key != NULL)
-  {
+  if (entry->system_key != NULL) {
     const char *text = GetLangText(entry->system_key);
 
     /* A missing key is returned unchanged (with or without '@'). */
-    if (text != NULL && text[0] != '\0' && strcmp(text, entry->system_key) != 0 && strcmp(text, entry->system_key + 1) != 0)
-    {
+    if (text != NULL && text[0] != '\0' &&
+        strcmp(text, entry->system_key) != 0 &&
+        strcmp(text, entry->system_key + 1) != 0) {
       return text;
     }
   }
-  if (current_texts != NULL && current_texts[id] != NULL)
-  {
+  if (current_texts != NULL && current_texts[id] != NULL) {
     return current_texts[id];
   }
   return entry->english;

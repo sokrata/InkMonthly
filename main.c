@@ -1,143 +1,104 @@
-#include <inkview.h>
-#include "weather.h"
-#include "calendar.h"
+#include "currency.h"
+#include "i18n.h"
+#include "month_calendar.h"
+#include "network.h"
 #include "settings.h"
 #include "settings_store.h"
-#include "geocoding.h"
-#include "i18n.h"
+#include "weather.h"
+#include <inkview.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
+#define BG_IMAGE_PATH "/mnt/ext1/applications/inkm_bg.png"
+#define BG_OFFSET_Y 230
+
 /* Available on the device firmware, absent from SDK_481 headers. */
 extern void SetPanelInvert(int enabled) __attribute__((weak));
-
-/* Header coordinates are relative to the current InkView content area. */
-enum
-{
-  HEADER_X = 10,
-  HEADER_Y = 0,
-  HEADER_HEIGHT = 250,
-  HEADER_RIGHT_MARGIN = 10,
+enum {
+  HEADER_X = 40,
+  HEADER_Y = 30,
+  HEADER_HEIGHT = 195,
+  HEADER_RIGHT_MARGIN = 40,
   CLOCK_WIDTH = 620,
   DATE_GAP = 10,
   DATE_Y = 30,
   DAY_HEIGHT = 100,
-  DATE_LINE_HEIGHT = 50
+  DATE_LINE_HEIGHT = 50,
+  WEATHER_HEIGHT = 270,
+  CURRENCY_HEIGHT = 44,
+  UPDATE_TIME_HEIGHT = 36,
+  REFRESH_BTN_OFFSET_X = 110,
+  REFRESH_BTN_Y = 155,
+  REFRESH_BTN_SIZE = 70,
+  GEAR_BTN_SIZE = 70
 };
 
-/* The application owns fonts, theme and the full-screen refresh policy. */
-static ifont *clock_font;
-static ifont *day_font;
-static ifont *date_font;
-static ifont *weather_footer_font;
-static ifont *calendar_header_font;
-static ifont *calendar_small_font;
-static ifont *settings_bold_font;
-static int touch_down;
-static int touch_x;
-static int touch_y;
+static ifont *clock_font = NULL;
+static ifont *day_font = NULL;
+static ifont *date_font = NULL;
+static ifont *dayOfWeekCalendar = NULL;
+static ifont *weather_temp_font = NULL;
+static ifont *weather_meta_font = NULL;
+static ifont *weather_footer_font = NULL;
+static ifont *settings_font = NULL;
+static ifont *settings_bold_font = NULL;
 
-enum
-{
-  SWIPE_MIN_DISTANCE = 100
-};
+static ibitmap *bg_bitmap = NULL;
 
-/* OpenFont's last argument is antialiasing, so bold needs a bold face. */
-static ifont *open_bold_font(int size)
-{
-  ifont *font = OpenFont("Roboto-Bold", size, 1);
-  if (font == NULL)
-  {
-    font = OpenFont(DEFAULTFONTB, size, 1);
-  }
-  return font;
-}
-static int foreground;
-static int full_redraw = 1;
-static int panel_visible;
-static int settings_visible;
 static int foreground_color = BLACK;
 static int background_color = WHITE;
-static WeatherSettings weather_settings = {
-    .refresh_minutes = 30};
-static int initial_location_pending;
-static int settings_load_failed;
-enum
-{
-  LOCATION_IDLE,
-  LOCATION_CONNECTING,
-  LOCATION_LOOKUP,
-  LOCATION_READY,
-  LOCATION_FAILED
-};
-static int initial_location_state;
-static int initial_network_done;
-static int initial_network_status;
-static time_t initial_network_deadline;
-static WeatherSettings detected_settings;
-static char initial_location_error[160];
+
+static int foreground = 0;
+static int panel_visible = 0;
+static int settings_visible = 0;
+static int full_redraw = 1;
+static int is_refreshing = 0;
+
+static time_t last_update_time = 0;
+static int last_drawn_mday = -1;
+static int last_drawn_mon = -1;
+static int last_drawn_year = -1;
+static int last_net_connected = -1;
+
+static WeatherSettings weather_settings = {.refresh_minutes = 30,
+                                           .location_selected = 0};
+
+static void update_clock(void);
+static void trigger_data_update(void);
+static void schedule_periodic_update(void);
+
+static void draw_background(void) {
+  if (bg_bitmap != NULL) {
+    DrawBitmap(0, BG_OFFSET_Y, bg_bitmap);
+  }
+}
 
 /* InkView translation keys follow tm_wday (Sunday first) and tm_mon. */
-static const char *const weekdays[] = {
-    "@Sunday", "@Monday", "@Tuesday", "@Wednesday",
-    "@Thursday", "@Friday", "@Saturday"};
+static const char *const weekdays[] = {"@Sunday",    "@Monday",   "@Tuesday",
+                                       "@Wednesday", "@Thursday", "@Friday",
+                                       "@Saturday"};
 
 static const char *const months[] = {
-    "@of_January", "@of_February", "@of_March", "@of_April",
-    "@of_May", "@of_June", "@of_July", "@of_August",
-    "@of_September", "@of_October", "@of_November", "@of_December"};
+    "@of_January",   "@of_February", "@of_March",    "@of_April",
+    "@of_May",       "@of_June",     "@of_July",     "@of_August",
+    "@of_September", "@of_October",  "@of_November", "@of_December"};
 
-static void configure_weather_view(void)
-{
-  const WeatherView view = {
-      .x = HEADER_X,
-      .y = HEADER_Y + HEADER_HEIGHT + 20,
-      .width = ScreenWidth() - HEADER_X - HEADER_RIGHT_MARGIN,
-      .foreground_color = foreground_color,
-      .background_color = background_color,
-      .temperature_font = day_font,
-      .detail_font = date_font,
-      .footer_font = weather_footer_font,
-      .city = initial_location_state != LOCATION_IDLE
-                  ? tr(STR_DETECTING_LOCATION)
-                  : weather_settings.city,
-      .region = weather_settings.region};
-  weather_set_view(&view);
+static void configure_weather_view(void) {
+  weather_set_view(HEADER_X, HEADER_Y + HEADER_HEIGHT + 20,
+                   ScreenWidth() - HEADER_X - HEADER_RIGHT_MARGIN,
+                   WEATHER_HEIGHT, weather_temp_font, weather_meta_font,
+                   weather_footer_font, foreground_color, background_color);
 }
 
-/* The calendar fills the space between the weather block and the bottom edge. */
-static void configure_calendar_view(void)
-{
-  const int y = HEADER_Y + HEADER_HEIGHT + 20 + WEATHER_HEIGHT + 20;
-  int height = ScreenHeight() - y - 10;
-  if (panel_visible)
-  {
-    height -= PanelHeight();
-  }
-  const CalendarView view = {
-      .x = HEADER_X,
-      .y = y,
-      .width = ScreenWidth() - HEADER_X - HEADER_RIGHT_MARGIN,
-      .height = height,
-      .foreground_color = foreground_color,
-      .background_color = background_color,
-      .header_font = calendar_header_font,
-      .event_font = weather_footer_font,
-      .small_font = calendar_small_font};
-  calendar_set_view(&view);
-}
-
-static void draw_clock(const char *text)
-{
+static void draw_clock(const char *text) {
   SetFont(clock_font, foreground_color);
-  DrawTextRect(HEADER_X, HEADER_Y, CLOCK_WIDTH, HEADER_HEIGHT,
-               text, ALIGN_LEFT | VALIGN_TOP);
+  DrawTextRect(HEADER_X, HEADER_Y, CLOCK_WIDTH, HEADER_HEIGHT, text,
+               ALIGN_LEFT | VALIGN_TOP);
 }
 
-static void draw_date(const struct tm *local)
-{
+static void draw_date(const struct tm *local) {
   const int date_x = HEADER_X + CLOCK_WIDTH + DATE_GAP;
   const int date_width = ScreenWidth() - date_x - HEADER_RIGHT_MARGIN;
   char day[3];
@@ -145,28 +106,24 @@ static void draw_date(const struct tm *local)
   snprintf(day, sizeof(day), "%02d", local->tm_mday);
 
   SetFont(day_font, foreground_color);
-  DrawTextRect(date_x, DATE_Y, date_width, DAY_HEIGHT,
-               day, ALIGN_LEFT | VALIGN_TOP);
+  DrawTextRect(date_x, DATE_Y, date_width, DAY_HEIGHT, day,
+               ALIGN_LEFT | VALIGN_TOP);
 
   SetFont(date_font, foreground_color);
   DrawTextRect(date_x, DATE_Y + DAY_HEIGHT, date_width, DATE_LINE_HEIGHT,
                GetLangText(months[local->tm_mon]), ALIGN_LEFT | VALIGN_TOP);
-  DrawTextRect(date_x, DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT,
-               date_width, DATE_LINE_HEIGHT,
-               GetLangText(weekdays[local->tm_wday]), ALIGN_LEFT | VALIGN_TOP);
+  DrawTextRect(date_x, DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT, date_width,
+               DATE_LINE_HEIGHT, GetLangText(weekdays[local->tm_wday]),
+               ALIGN_LEFT | VALIGN_TOP);
 }
 
-static void draw_battery(void)
-{
+static void draw_battery(void) {
   int battery = GetBatteryPower();
   char battery_text[16];
 
-  if (battery >= 0 && battery <= 100)
-  {
+  if (battery >= 0 && battery <= 100) {
     snprintf(battery_text, sizeof(battery_text), "%d%%", battery);
-  }
-  else
-  {
+  } else {
     fprintf(stderr, "Unexpected battery level: %d\n", battery);
     snprintf(battery_text, sizeof(battery_text), "N/A");
   }
@@ -178,8 +135,8 @@ static void draw_battery(void)
   const int text_x = right - text_width;
   const int battery_y = DATE_Y + (DAY_HEIGHT - DATE_LINE_HEIGHT) / 2;
 
-  DrawTextRect(text_x, battery_y, text_width, DATE_LINE_HEIGHT,
-               battery_text, ALIGN_RIGHT | VALIGN_MIDDLE);
+  DrawTextRect(text_x, battery_y, text_width, DATE_LINE_HEIGHT, battery_text,
+               ALIGN_RIGHT | VALIGN_MIDDLE);
 
   const int icon_width = 48;
   const int icon_height = 24;
@@ -188,43 +145,40 @@ static void draw_battery(void)
 
   /* Two outlines form a two-pixel border; the small block is the terminal. */
   DrawRect(icon_x, icon_y, icon_width, icon_height, foreground_color);
-  DrawRect(icon_x + 1, icon_y + 1,
-           icon_width - 2, icon_height - 2, foreground_color);
+  DrawRect(icon_x + 1, icon_y + 1, icon_width - 2, icon_height - 2,
+           foreground_color);
 
   FillArea(icon_x + icon_width, icon_y + 7, 4, 10, foreground_color);
 
-  if (battery > 0 && battery <= 100)
-  {
+  if (battery > 0 && battery <= 100) {
     int fill_width = (icon_width - 8) * battery / 100;
-    if (fill_width > 0)
-    {
-      FillArea(icon_x + 4, icon_y + 4,
-               fill_width, icon_height - 8, foreground_color);
+    if (fill_width > 0) {
+      FillArea(icon_x + 4, icon_y + 4, fill_width, icon_height - 8,
+               foreground_color);
     }
   }
 }
 
-static void draw_settings_icon(void)
-{
+static void draw_settings_icon(void) {
   const int x = ScreenWidth() - 55;
   const int y = DATE_Y + DAY_HEIGHT + 25;
 
   /* Eight teeth around the gear, relative to its center. */
   static const int points[][2] = {
-      {28, -6}, {28, 6}, {21, 6}, {19, 11}, {24, 16}, {16, 24}, {11, 19}, {6, 21}, {6, 28}, {-6, 28}, {-6, 21}, {-11, 19}, {-16, 24}, {-24, 16}, {-19, 11}, {-21, 6}, {-28, 6}, {-28, -6}, {-21, -6}, {-19, -11}, {-24, -16}, {-16, -24}, {-11, -19}, {-6, -21}, {-6, -28}, {6, -28}, {6, -21}, {11, -19}, {16, -24}, {24, -16}, {19, -11}, {21, -6}};
+      {28, -6},  {28, 6},    {21, 6},    {19, 11},   {24, 16},   {16, 24},
+      {11, 19},  {6, 21},    {6, 28},    {-6, 28},   {-6, 21},   {-11, 19},
+      {-16, 24}, {-24, 16},  {-19, 11},  {-21, 6},   {-28, 6},   {-28, -6},
+      {-21, -6}, {-19, -11}, {-24, -16}, {-16, -24}, {-11, -19}, {-6, -21},
+      {-6, -28}, {6, -28},   {6, -21},   {11, -19},  {16, -24},  {24, -16},
+      {19, -11}, {21, -6}};
 
   /* Use the same 3x3 brush as the weather icons. */
-  for (int dx = -1; dx <= 1; ++dx)
-  {
-    for (int dy = -1; dy <= 1; ++dy)
-    {
-      for (int i = 0; i < 32; ++i)
-      {
+  for (int dx = -1; dx <= 1; ++dx) {
+    for (int dy = -1; dy <= 1; ++dy) {
+      for (int i = 0; i < 32; ++i) {
         const int next = (i + 1) % 32;
-        DrawLine(x + points[i][0] + dx,
-                 y + points[i][1] + dy,
-                 x + points[next][0] + dx,
-                 y + points[next][1] + dy,
+        DrawLine(x + points[i][0] + dx, y + points[i][1] + dy,
+                 x + points[next][0] + dx, y + points[next][1] + dy,
                  foreground_color);
       }
 
@@ -233,24 +187,40 @@ static void draw_settings_icon(void)
   }
 }
 
-static void draw_settings(void)
-{
-  settings_draw(date_font, foreground_color, background_color);
+static void draw_last_update_time(int x, int y) {
+  if (last_update_time <= 0 || weather_footer_font == NULL) {
+    return;
+  }
+
+  struct tm tm_upd;
+  if (localtime_r(&last_update_time, &tm_upd) == NULL) {
+    return;
+  }
+
+  char buf[64];
+  snprintf(buf, sizeof(buf), "Обновлено: %02d:%02d %02d.%02d", tm_upd.tm_hour,
+           tm_upd.tm_min, tm_upd.tm_mday, tm_upd.tm_mon + 1);
+
+  SetFont(weather_footer_font, foreground_color);
+  DrawTextRect(x, y, ScreenWidth() - x, UPDATE_TIME_HEIGHT, buf,
+               ALIGN_RIGHT | VALIGN_MIDDLE);
 }
 
-static void draw_header(const char *time_text, const struct tm *local)
-{
+static void draw_header(const char *time_text, const struct tm *local) {
   const int header_width = ScreenWidth() - HEADER_X - HEADER_RIGHT_MARGIN;
+  const int screen_h = ScreenHeight();
+  const int header_bottom = HEADER_Y + HEADER_HEIGHT;
 
-  /* Minute updates clear only the header, leaving widget pixels intact. */
-  if (full_redraw)
-  {
-    FillArea(0, 0, ScreenWidth(), ScreenHeight(), background_color);
-  }
-  else
-  {
-    FillArea(HEADER_X, HEADER_Y, header_width, HEADER_HEIGHT,
-             background_color);
+  if (full_redraw) {
+    ClearScreen();
+    draw_background();
+  } else {
+    FillArea(HEADER_X, HEADER_Y, header_width, HEADER_HEIGHT, background_color);
+    if (bg_bitmap != NULL && BG_OFFSET_Y < header_bottom) {
+      SetClip(0, HEADER_Y, header_width, header_bottom - HEADER_Y);
+      draw_background();
+      SetClip(0, 0, header_width, screen_h);
+    }
   }
 
   draw_clock(time_text);
@@ -258,588 +228,371 @@ static void draw_header(const char *time_text, const struct tm *local)
   draw_battery();
   draw_settings_icon();
 
-  /* Restoration and panel changes redraw widgets before the full refresh. */
-  if (full_redraw)
-  {
-    configure_weather_view();
-    weather_draw();
-    configure_calendar_view();
-    calendar_draw();
-    if (panel_visible)
-    {
-      if (SetPanelInvert != NULL)
-      {
-        SetPanelInvert(background_color == BLACK);
+  int y_btm_time = DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT;
+  if (full_redraw) {
+    if (is_network_connected()) {
+      if (weather_settings.location_selected) {
+        configure_weather_view();
+        weather_draw();
       }
-      else
-      {
+      currency_draw(10, y_btm_time, header_width, weather_footer_font,
+                    foreground_color);
+    } else {
+      SetFont(date_font, foreground_color);
+      DrawTextRect(0, y_btm_time, header_width, WEATHER_HEIGHT, "Нет связи",
+                   ALIGN_LEFT | VALIGN_TOP);
+    }
+
+    draw_last_update_time(10, y_btm_time + UPDATE_TIME_HEIGHT + 10);
+
+    /* Локальный календарь на текущий месяц, прижатый к нижнему краю */
+    const int cal_h = 520;
+    const int bottom_margin = 30;
+    const int min_cal_y = HEADER_Y + UPDATE_TIME_HEIGHT + 5;
+    int cal_y = screen_h - bottom_margin - cal_h;
+    if (cal_y < min_cal_y) {
+      cal_y = min_cal_y;
+    }
+
+    month_calendar_draw(
+        HEADER_X, cal_y, header_width, screen_h - bottom_margin - cal_y, local,
+        settings_bold_font != NULL ? settings_bold_font : date_font, date_font,
+        dayOfWeekCalendar != NULL ? dayOfWeekCalendar : date_font,
+        foreground_color, background_color);
+
+    if (panel_visible) {
+      if (SetPanelInvert != NULL) {
+        SetPanelInvert(background_color == BLACK);
+      } else {
         fprintf(stderr, "Panel: SetPanelInvert is unavailable\n");
       }
       DrawPanel(NULL, "", "Clock", -1);
     }
     FullUpdate();
     full_redraw = 0;
-  }
-  else
-  {
+  } else {
     PartialUpdate(HEADER_X, HEADER_Y, header_width, HEADER_HEIGHT);
   }
 }
 
-static void update_clock(void)
-{
-  struct timeval now;
-  char text[6];
-
-  /* Keep a single timer even when a tap or window event triggers a redraw. */
+static void schedule_clock_timer(void) {
   ClearTimer(update_clock);
-
-  if (!foreground)
-  {
+  if (!foreground || settings_visible) {
     return;
   }
 
-  if (settings_visible)
-  {
-    draw_settings();
+  const time_t now = time(NULL);
+  int delay_ms = (60 - (int)(now % 60)) * 1000;
+  if (delay_ms < 1000) {
+    delay_ms = 60000;
+  }
+  SetHardTimer("clock-tick", update_clock, delay_ms);
+}
+
+static void update_clock(void) {
+  if (!foreground || settings_visible) {
     return;
   }
 
-  if (gettimeofday(&now, NULL) != 0)
-  {
-    perror("gettimeofday");
-    CloseApp();
+  const time_t now = time(NULL);
+  struct tm local_time;
+  if (localtime_r(&now, &local_time) == NULL) {
     return;
   }
 
-  const struct tm *local = localtime(&now.tv_sec);
-  if (local == NULL || strftime(text, sizeof(text), "%H:%M", local) == 0)
-  {
-    fprintf(stderr, "Cannot format local time\n");
-    CloseApp();
-    return;
+  if (local_time.tm_mday != last_drawn_mday ||
+      local_time.tm_mon != last_drawn_mon ||
+      local_time.tm_year != last_drawn_year) {
+    full_redraw = 1;
+    last_drawn_mday = local_time.tm_mday;
+    last_drawn_mon = local_time.tm_mon;
+    last_drawn_year = local_time.tm_year;
   }
 
-  /* InkView may also use localtime(), whose result lives in shared storage. */
-  const struct tm local_time = *local;
-  const int delay_ms = (60 - local_time.tm_sec) * 1000 - (int)(now.tv_usec / 1000);
+  const int net_now = is_network_connected();
+  if (net_now != last_net_connected) {
+    full_redraw = 1;
+    last_net_connected = net_now;
+  }
+
+  char text[16];
+  snprintf(text, sizeof(text), "%02d:%02d", local_time.tm_hour,
+           local_time.tm_min);
 
   draw_header(text, &local_time);
-  calendar_check_day();
-
-  /* Align the next update to the next minute rather than waiting 60 seconds. */
-  SetHardTimer("clock-minute", update_clock, delay_ms);
+  schedule_clock_timer();
 }
 
-static void set_panel_visible(int visible)
-{
-  panel_visible = visible;
-  SetPanelType(visible ? PANEL_ENABLED : PANEL_DISABLED);
-  SetShowPanelReader(visible);
+static void on_currency_updated(void) {
+  if (foreground && !settings_visible) {
+    full_redraw = 1;
+    update_clock();
+  }
 }
 
-static void open_settings(void)
-{
-  settings_begin(&weather_settings, calendar_get_settings());
-  settings_visible = 1;
+static void reset_refresh_flag(void) { is_refreshing = 0; }
 
-  /* Suspend dashboard drawing without discarding weather data. */
-  ClearTimer(update_clock);
-  weather_set_active(0);
-  calendar_set_mode(CALENDAR_SETTINGS);
-
-  /* Hide the panel temporarily, preserving the dashboard preference. */
-  SetPanelType(PANEL_DISABLED);
-  SetShowPanelReader(0);
-
-  draw_settings();
-}
-
-static void close_settings(int save)
-{
-  if (save)
-  {
-    const WeatherSettings *draft = settings_get_draft();
-
-    if (!draft->location_selected)
-    {
-      fprintf(stderr, "Settings: location has not been selected\n");
-      Message(ICON_WARNING, tr(STR_SETTINGS),
-              tr(STR_SEARCH_AND_SELECT_FIRST), 3000);
-      return;
-    }
-
-    if (!weather_can_configure())
-    {
-      Message(ICON_WARNING, tr(STR_SETTINGS), tr(STR_SETTINGS_BUSY), 4000);
-      return;
-    }
-
-    /* Calendar settings are independent of weather requests: apply them first. */
-    if (!calendar_apply_settings(settings_get_calendar_draft()))
-    {
-      Message(ICON_WARNING, tr(STR_SETTINGS),
-              tr(STR_SETTINGS_SAVE_FAILED), 4000);
-      return;
-    }
-
-    if (!settings_store_save(draft))
-    {
-      Message(ICON_WARNING, tr(STR_SETTINGS),
-              tr(STR_SETTINGS_SAVE_FAILED), 4000);
-      return;
-    }
-    /* No event dispatch occurs between the readiness check and application. */
-    if (!weather_configure(draft->latitude, draft->longitude,
-                           draft->refresh_minutes))
-    {
-      fprintf(stderr, "Settings: saved configuration could not be applied\n");
-      Message(ICON_WARNING, tr(STR_SETTINGS),
-              tr(STR_SETTINGS_APPLY_FAILED), 4000);
-      return;
-    }
-    weather_settings = *draft;
-    calendar_set_interval(weather_settings.refresh_minutes);
-    fprintf(stderr, "Settings: applied city=%s, interval=%d min\n",
-            weather_settings.city, weather_settings.refresh_minutes);
+static void trigger_data_update(void) {
+  if (is_refreshing) {
+    return;
+  }
+  if (!ensure_network_connected()) {
+    full_redraw = 1;
+    update_clock();
+    return;
   }
 
-  settings_end();
-  settings_visible = 0;
-  set_panel_visible(panel_visible);
+  is_refreshing = 1;
+  last_update_time = time(NULL);
+
+  if (weather_settings.location_selected) {
+    weather_refresh();
+  }
+  currency_update();
+
+  SetHardTimer("refresh-reset", reset_refresh_flag, 30000);
   full_redraw = 1;
   update_clock();
-  weather_set_active(weather_settings.location_selected);
-  calendar_set_mode(CALENDAR_DASHBOARD);
 }
 
-static void initial_location_tick(void);
-
-static void refresh_location_block(void)
-{
-  if (foreground && !settings_visible)
-  {
-    configure_weather_view();
-    weather_draw();
-    PartialUpdate(HEADER_X, HEADER_Y + HEADER_HEIGHT + 20,
-                  ScreenWidth() - HEADER_X - HEADER_RIGHT_MARGIN,
-                  WEATHER_HEIGHT);
+static void periodic_data_update(void) {
+  if (foreground && !settings_visible) {
+    trigger_data_update();
   }
+  schedule_periodic_update();
 }
 
-static void initial_location_fail(const char *message)
-{
-  fprintf(stderr, "Initial location: %s\n", message);
-  snprintf(initial_location_error, sizeof(initial_location_error), "%s", message);
-  initial_location_state = LOCATION_FAILED;
-}
-
-static int initial_network_completed(int status)
-{
-  if (initial_location_state == LOCATION_CONNECTING)
-  {
-    initial_network_status = status;
-    initial_network_done = 1;
-  }
-  return 0;
-}
-
-static void initial_lookup_completed(const GeoPlace *places, int count,
-                                     const char *error)
-{
-  if (initial_location_state != LOCATION_LOOKUP)
-  {
+static void schedule_periodic_update(void) {
+  ClearTimer(periodic_data_update);
+  if (weather_settings.refresh_minutes <= 0) {
     return;
   }
-  if (error != NULL || count != 1)
-  {
-    if (error != NULL)
-    {
-      fprintf(stderr, "Initial location: %s\n", error);
-    }
-    initial_location_fail(tr(STR_LOCATION_NOT_DETECTED));
-    return;
-  }
-  detected_settings = weather_settings;
-  memcpy(detected_settings.city, places[0].city, sizeof(detected_settings.city));
-  memcpy(detected_settings.region, places[0].region, sizeof(detected_settings.region));
-  memcpy(detected_settings.country, places[0].country, sizeof(detected_settings.country));
-  memcpy(detected_settings.timezone, places[0].timezone, sizeof(detected_settings.timezone));
-  detected_settings.latitude = places[0].latitude;
-  detected_settings.longitude = places[0].longitude;
-  detected_settings.location_selected = 1;
-  initial_location_state = LOCATION_READY;
+  SetHardTimer("data-periodic-update", periodic_data_update,
+               weather_settings.refresh_minutes * 60 * 1000);
 }
 
-static void initial_location_tick(void)
-{
-  ClearTimer(initial_location_tick);
-  /* Background callbacks may finish, but UI and application wait for foreground. */
-  if (!foreground || initial_location_state == LOCATION_IDLE)
-  {
+static void apply_weather_settings(void) {
+  if (!weather_settings.location_selected) {
     return;
   }
-  if (initial_location_state == LOCATION_CONNECTING)
-  {
-    if (initial_network_done)
-    {
-      if (initial_network_status != NET_OK)
-      {
-        initial_location_fail(tr(STR_NETWORK_ERROR));
-      }
-      else
-      {
-        initial_location_state = LOCATION_LOOKUP;
-        if (!geocoding_detect_ip(initial_lookup_completed))
-        {
-          initial_location_fail(tr(STR_CANNOT_START_LOOKUP));
-        }
-      }
+
+  weather_configure(weather_settings.latitude, weather_settings.longitude,
+                    weather_settings.timezone, weather_settings.city,
+                    weather_settings.refresh_minutes);
+  configure_weather_view();
+  weather_set_active(foreground && !settings_visible);
+}
+
+static void toggle_fullscreen(void) {
+  panel_visible = !panel_visible;
+  SetPanelType(panel_visible ? PANEL_ENABLED : PANEL_DISABLED);
+  full_redraw = 1;
+  update_clock();
+}
+
+static void open_settings(void) {
+  settings_visible = 1;
+  ClearTimer(update_clock);
+  weather_set_active(0);
+  settings_begin(&weather_settings);
+  settings_draw(settings_font, foreground_color, background_color);
+}
+
+static void close_settings(int saved) {
+  settings_visible = 0;
+  if (saved) {
+    const WeatherSettings *draft = settings_get_draft();
+    if (draft != NULL) {
+      weather_settings = *draft;
+      settings_store_save(&weather_settings);
+      apply_weather_settings();
+      schedule_periodic_update();
     }
-    else if (time(NULL) >= initial_network_deadline)
-    {
-      initial_location_fail(tr(STR_TIMEOUT));
-    }
+  } else {
+    weather_set_active(foreground);
   }
-  if (initial_location_state == LOCATION_READY)
-  {
-    if (!weather_can_configure())
-    {
-      initial_location_fail(tr(STR_SETTINGS_BUSY));
-    }
-    else if (!settings_store_save(&detected_settings))
-    {
-      initial_location_fail(tr(STR_SETTINGS_SAVE_FAILED));
-    }
-    else if (!weather_configure(detected_settings.latitude,
-                                detected_settings.longitude,
-                                detected_settings.refresh_minutes))
-    {
-      initial_location_fail(tr(STR_SETTINGS_APPLY_FAILED));
-    }
-    else
-    {
-      weather_settings = detected_settings;
-      calendar_set_interval(weather_settings.refresh_minutes);
-      initial_location_state = LOCATION_IDLE;
-      refresh_location_block();
-      weather_set_active(1);
-      return;
-    }
+
+  full_redraw = 1;
+  update_clock();
+  if (saved) {
+    trigger_data_update();
   }
-  if (initial_location_state == LOCATION_FAILED)
-  {
-    initial_location_state = LOCATION_IDLE;
-    geocoding_cancel();
+}
+
+static void handle_pointer_up(int x, int y) {
+  if (settings_visible) {
+    const SettingsAction action = settings_handle_tap(x, y);
+    if (action == SETTINGS_SAVE) {
+      close_settings(1);
+    } else if (action == SETTINGS_CANCEL) {
+      close_settings(0);
+    }
+    return;
+  }
+
+  const int screen_w = ScreenWidth();
+  const int refresh_cx = screen_w - REFRESH_BTN_OFFSET_X;
+  const int gear_cx = screen_w - HEADER_RIGHT_MARGIN - 20;
+  const int btn_y = HEADER_Y + REFRESH_BTN_Y;
+
+  /* Кнопка обновления */
+  if (x >= refresh_cx - REFRESH_BTN_SIZE / 2 &&
+      x < refresh_cx + REFRESH_BTN_SIZE / 2 &&
+      y >= btn_y - REFRESH_BTN_SIZE / 2 && y < btn_y + REFRESH_BTN_SIZE / 2) {
+    trigger_data_update();
+    return;
+  }
+
+  /* Кнопка настроек (шестерёнка) */
+  if (x >= gear_cx - GEAR_BTN_SIZE / 2 && x < gear_cx + GEAR_BTN_SIZE / 2 &&
+      y >= btn_y - GEAR_BTN_SIZE / 2 && y < btn_y + GEAR_BTN_SIZE / 2) {
     open_settings();
-    Message(ICON_WARNING, tr(STR_SETTINGS), initial_location_error, 4000);
     return;
   }
-  SetHardTimer("initial-location", initial_location_tick, 500);
+
+  /* Тап по иконке обновления внутри виджета погоды */
+  if (weather_settings.location_selected && weather_handle_tap(x, y)) {
+    trigger_data_update();
+    return;
+  }
+
+  /* Тап по свободному месту экрана — переключение полноэкранного режима */
+  toggle_fullscreen();
 }
 
-static void start_initial_location(void)
-{
-  const time_t now = time(NULL);
-  initial_location_state = LOCATION_CONNECTING;
-  initial_network_done = 0;
-  refresh_location_block();
-  fprintf(stderr, "Initial location: requesting approximate location from ipwho.is\n");
-  if (now == (time_t)-1)
-  {
-    initial_location_fail(tr(STR_CANNOT_START_CONNECTION));
+static void init_fonts(void) {
+  clock_font = OpenFont("Roboto-Bold", 140, 1);
+  if (clock_font == NULL) {
+    clock_font = OpenFont("Roboto", 140, 1);
   }
-  else
-  {
-    initial_network_deadline = now + 30;
-    const int result = NetConnectAsync(initial_network_completed);
-    if (result < 0 && !initial_network_done)
-    {
-      initial_location_fail(tr(STR_CANNOT_START_CONNECTION));
-    }
+  date_font = OpenFont("Roboto", 44, 1);
+  if (date_font == NULL) {
+    fprintf(stderr, "Cannot open date font\n");
+    CloseApp();
+    return;
   }
-  SetHardTimer("initial-location", initial_location_tick, 500);
+  dayOfWeekCalendar = OpenFont("Roboto-Bold", 44, 1);
+  if (dayOfWeekCalendar == NULL) {
+    fprintf(stderr, "Cannot open dayOfWeekCalendar font\n");
+    CloseApp();
+    return;
+  }
+
+  day_font = OpenFont("Roboto", 100, 1);
+  if (day_font == NULL) {
+    fprintf(stderr, "Cannot open day font\n");
+    CloseApp();
+    return;
+  }
+
+  weather_temp_font = OpenFont("Roboto-Bold", 84, 1);
+  if (weather_temp_font == NULL) {
+    fprintf(stderr, "Cannot open weather_temp_font font\n");
+    CloseApp();
+    return;
+  }
+  weather_meta_font = OpenFont("Roboto", 32, 1);
+  weather_footer_font = OpenFont("Roboto", 28, 1);
+  settings_font = OpenFont("Roboto", 32, 1);
+  settings_bold_font = OpenFont("Roboto-Bold", 36, 1);
 }
 
-static int main_handler(int event, int par1, int par2)
-{
-  (void)par1;
-  (void)par2;
+static void free_fonts(void) {
+  if (clock_font)
+    CloseFont(clock_font);
+  if (day_font)
+    CloseFont(day_font);
+  if (date_font)
+    CloseFont(date_font);
+  if (dayOfWeekCalendar)
+    CloseFont(dayOfWeekCalendar);
+  if (weather_temp_font)
+    CloseFont(weather_temp_font);
+  if (weather_meta_font)
+    CloseFont(weather_meta_font);
+  if (weather_footer_font)
+    CloseFont(weather_footer_font);
+  if (settings_font)
+    CloseFont(settings_font);
+  if (settings_bold_font)
+    CloseFont(settings_bold_font);
+}
 
-  switch (event)
-  {
+static int main_handler(int type, int par1, int par2) {
+  switch (type) {
   case EVT_INIT:
-  {
-    const int loaded = settings_store_load(&weather_settings);
+    SetPanelType(PANEL_DISABLED);
+    panel_visible = 0;
+    init_fonts();
+    bg_bitmap = LoadPNG(BG_IMAGE_PATH, 1);
 
-    initial_location_pending = loaded == 0;
-    settings_load_failed = loaded < 0;
+    currency_set_callback(on_currency_updated);
 
-    if (loaded == 1 && !weather_configure(weather_settings.latitude,
-                                          weather_settings.longitude,
-                                          weather_settings.refresh_minutes))
-    {
-      fprintf(stderr, "Settings: cannot initialize saved weather configuration\n");
-      CloseApp();
-      return 0;
+    if (settings_store_load(&weather_settings) == 1) {
+      apply_weather_settings();
     }
 
-    /* Fonts are shared with widgets but opened and closed only here. */
-    clock_font = OpenFont("Roboto", 240, 1);
-    if (clock_font == NULL)
-    {
-      fprintf(stderr, "Cannot open clock font\n");
-      CloseApp();
-      return 0;
-    }
-
-    date_font = OpenFont("Roboto", 45, 1);
-    if (date_font == NULL)
-    {
-      fprintf(stderr, "Cannot open date font\n");
-      CloseApp();
-      return 0;
-    }
-
-    day_font = OpenFont("Roboto", 100, 1);
-    if (day_font == NULL)
-    {
-      fprintf(stderr, "Cannot open day font\n");
-      CloseApp();
-      return 0;
-    }
-
-    weather_footer_font = OpenFont("Roboto", 34, 0);
-    if (weather_footer_font == NULL)
-    {
-      fprintf(stderr, "Cannot open weather footer font\n");
-      CloseApp();
-      return 0;
-    }
-
-    calendar_header_font = OpenFont("Roboto", 36, 1);
-    calendar_small_font = OpenFont("Roboto", 28, 0);
-    if (calendar_header_font == NULL || calendar_small_font == NULL)
-    {
-      fprintf(stderr, "Cannot open calendar fonts\n");
-      CloseApp();
-      return 0;
-    }
-
-    /* Optional: settings fall back to the regular font without it. */
-    settings_bold_font = open_bold_font(45);
-    settings_set_bold_font(settings_bold_font);
-
-    calendar_init();
-    calendar_set_interval(weather_settings.refresh_minutes);
-
-    set_panel_visible(0);
-    /* SSH launches need explicit activation to bring the app to the front. */
-    SetActiveTask(GetCurrentTask(), 0);
-    break;
-  }
-
-  case EVT_FOREGROUND:
-    foreground = 1;
-    full_redraw = 1;
-    /* Read a fresh config without writing back system settings. */
-    iconfig *config = OpenConfig(GLOBALCONFIGFILE, NULL);
-    if (config == NULL)
-    {
-      fprintf(stderr, "Cannot access global configuration\n");
-    }
-    else
-    {
-      int inverted = ReadInt(config, "screen_mode_inverted", -1);
-      if (inverted == 0 || inverted == 1)
-      {
-        foreground_color = inverted ? WHITE : BLACK;
-        background_color = inverted ? BLACK : WHITE;
-      }
-      else
-      {
-        fprintf(stderr, "Invalid screen_mode_inverted: %d\n", inverted);
-      }
-      /* The language may change while InkDay is in the background. */
-      i18n_set_language(ReadString(config, "language", "en"));
-      CloseConfigNoSave(config);
-    }
-    /* Configure/draw the widget before resuming its asynchronous timer. */
-    update_clock();
-    settings_set_active(settings_visible);
-
-    if (settings_load_failed)
-    {
-      settings_load_failed = 0;
-      open_settings();
-      Message(ICON_WARNING, tr(STR_SETTINGS),
-              tr(STR_SETTINGS_UNREADABLE), 4000);
-    }
-    else if (initial_location_pending)
-    {
-      /* Attempt once per launch, not on every foreground event. */
-      initial_location_pending = 0;
-      start_initial_location();
-    }
-
-    if (initial_location_state != LOCATION_IDLE)
-    {
-      initial_location_tick();
-    }
-    weather_set_active(!settings_visible && weather_settings.location_selected);
-    /* Also picks up a Google sign-in completed in the browser meanwhile. */
-    calendar_set_mode(settings_visible ? CALENDAR_SETTINGS : CALENDAR_DASHBOARD);
+    schedule_periodic_update();
     break;
 
   case EVT_SHOW:
-  case EVT_REPAINT:
-    if (foreground)
-    {
+  case EVT_FOREGROUND:
+    foreground = 1;
+    if (!weather_settings.location_selected) {
+      open_settings();
+    } else if (settings_visible) {
+      settings_draw(settings_font, foreground_color, background_color);
+    } else {
+      weather_set_active(1);
       full_redraw = 1;
       update_clock();
+      if (last_update_time == 0) {
+        trigger_data_update();
+      }
     }
     break;
 
   case EVT_BACKGROUND:
-  case EVT_HIDE:
-    /* Stop screen updates; weather may still reap an in-flight child. */
     foreground = 0;
-    ClearTimer(initial_location_tick);
-    settings_set_active(0);
     ClearTimer(update_clock);
     weather_set_active(0);
-    calendar_set_mode(CALENDAR_OFF);
-    break;
-
-  case EVT_POINTERDOWN:
-    touch_down = 1;
-    touch_x = par1;
-    touch_y = par2;
     break;
 
   case EVT_POINTERUP:
-    if (foreground)
-    {
-      if (initial_location_state != LOCATION_IDLE)
-      {
-        /* Avoid concurrent network-manager requests from settings. */
-        fprintf(stderr, "Initial location: please wait for detection to finish\n");
-        break;
-      }
-
-      const int dx = par1 - touch_x;
-      const int dy = par2 - touch_y;
-      const int swiped = touch_down && abs(dx) >= SWIPE_MIN_DISTANCE && abs(dx) > 2 * abs(dy);
-      touch_down = 0;
-      if (swiped)
-      {
-        /* Swiping left turns to the next page, like in books. */
-        const int direction = dx < 0 ? 1 : -1;
-        if (settings_visible ? settings_handle_swipe(touch_x, touch_y, direction)
-                             : calendar_handle_swipe(touch_x, touch_y, direction))
-        {
-          break;
-        }
-      }
-      if (settings_visible)
-      {
-        const SettingsAction action = settings_handle_tap(par1, par2);
-        if (action != SETTINGS_NONE)
-        {
-          close_settings(action == SETTINGS_SAVE);
-        }
-        break;
-      }
-
-      /* Give the gear a larger touch target than its visible outline. */
-      const int gear_x = ScreenWidth() - 55;
-      const int gear_y = DATE_Y + DAY_HEIGHT + 25;
-
-      if (par1 >= gear_x - 40 && par1 < gear_x + 40 && par2 >= gear_y - 40 && par2 < gear_y + 40)
-      {
-        open_settings();
-        break;
-      }
-
-      if (weather_settings.location_selected && weather_handle_tap(par1, par2))
-      {
-        /* The refresh button updates everything on the dashboard. */
-        calendar_sync_now();
-        break;
-      }
-
-      if (calendar_handle_tap(par1, par2))
-      {
-        break;
-      }
-
-      set_panel_visible(!panel_visible);
-      full_redraw = 1;
-      update_clock();
-    }
+    handle_pointer_up(par1, par2);
     break;
 
   case EVT_KEYPRESS:
-    /* Page-turn buttons switch calendar pages on the dashboard. */
-    if (foreground && !settings_visible && calendar_handle_key(par1))
-    {
-      return 1;
+    if (par1 == IV_KEY_BACK || par1 == IV_KEY_MENU) {
+      if (settings_visible && weather_settings.location_selected) {
+        close_settings(0);
+      } else {
+        CloseApp();
+      }
     }
     break;
 
   case EVT_EXIT:
-    foreground = 0;
-    initial_location_state = LOCATION_IDLE;
-    ClearTimer(initial_location_tick);
-    settings_end();
     ClearTimer(update_clock);
-    /* Stop widget callbacks before releasing their borrowed fonts. */
+    ClearTimer(periodic_data_update);
+    ClearTimer(reset_refresh_flag);
     weather_shutdown();
-    calendar_shutdown();
-    if (calendar_header_font != NULL)
-    {
-      CloseFont(calendar_header_font);
-      calendar_header_font = NULL;
+    currency_shutdown();
+    if (bg_bitmap != NULL) {
+      free(bg_bitmap);
+      bg_bitmap = NULL;
     }
-    if (calendar_small_font != NULL)
-    {
-      CloseFont(calendar_small_font);
-      calendar_small_font = NULL;
-    }
-    settings_set_bold_font(NULL);
-    if (settings_bold_font != NULL)
-    {
-      CloseFont(settings_bold_font);
-      settings_bold_font = NULL;
-    }
-    if (clock_font != NULL)
-    {
-      CloseFont(clock_font);
-      clock_font = NULL;
-    }
-    if (date_font != NULL)
-    {
-      CloseFont(date_font);
-      date_font = NULL;
-    }
-    if (day_font != NULL)
-    {
-      CloseFont(day_font);
-      day_font = NULL;
-    }
-    if (weather_footer_font != NULL)
-    {
-      CloseFont(weather_footer_font);
-      weather_footer_font = NULL;
-    }
+    free_fonts();
+    break;
+
+  default:
     break;
   }
 
   return 0;
 }
 
-int main(void)
-{
+int main(void) {
   InkViewMain(main_handler);
   return 0;
 }

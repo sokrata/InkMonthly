@@ -8,7 +8,7 @@
 #include <unistd.h>
 #include <json-c/json.h>
 
-static const char settings_path[] = "/mnt/ext1/system/config/inkday.json";
+static const char settings_path[] = "/mnt/ext1/system/config/inkm.json";
 
 static int valid_settings(const WeatherSettings *settings)
 {
@@ -20,7 +20,7 @@ static int valid_settings(const WeatherSettings *settings)
          && settings->location_selected == 1
          && isfinite(settings->latitude) && fabs(settings->latitude) <= 90.0
          && isfinite(settings->longitude) && fabs(settings->longitude) <= 180.0
-         && (settings->refresh_minutes == 15 || settings->refresh_minutes == 30
+         && (settings->refresh_minutes == 0 || settings->refresh_minutes == 15 || settings->refresh_minutes == 30
              || settings->refresh_minutes == 60 || settings->refresh_minutes == 120);
 }
 
@@ -105,7 +105,7 @@ int settings_store_load(WeatherSettings *settings)
   if (valid)
   {
     const int64_t minutes = json_object_get_int64(interval);
-    valid = minutes == 15 || minutes == 30 || minutes == 60 || minutes == 120;
+    valid = minutes == 0 || minutes == 15 || minutes == 30 || minutes == 60 || minutes == 120;
     if (valid)
     {
       loaded.refresh_minutes = (int)minutes;
@@ -187,7 +187,7 @@ int settings_store_save(const WeatherSettings *settings)
   }
 
   /* Same-directory rename keeps the old file intact until writing succeeds. */
-  char temporary[] = "/mnt/ext1/system/config/inkday.json.XXXXXX";
+  char temporary[] = "/mnt/ext1/system/config/inkm.json.XXXXXX";
   const int fd = mkstemp(temporary);
   if (fd < 0)
   {
