@@ -72,7 +72,7 @@
 
 ## Благодарности
 
-- Оригинал: проект [InkDay](https://github.com/Kif-Fando/InkDay) от bbuhrow
+- Оригинал: проект [InkDay](https://github.com/Kif-Fando/InkDay) от Kiryl Fando
 - API погоды: [Open-Meteo](https://open-meteo.com/) (бесплатный, без ключей)
 - API курсов валют: [ExchangeRate-API](https://www.exchangerate-api.com/) (open.er-api.com)
 - API геолокации: [Open-Meteo Geocoding](https://geocoding-api.open-meteo.com/)
