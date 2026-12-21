@@ -1,4 +1,5 @@
 #include "geocoding.h"
+#include "i18n.h"
 #include <errno.h>
 #include <inkview.h>
 #include <json-c/json.h>
@@ -239,6 +240,27 @@ static void search_poll(void) {
   }
 }
 
+// Маппинг кодов языков прошивки на коды языков Open-Meteo geocoding API
+static const char *geocoding_language_code(void) {
+  // Получаем текущий код языка из i18n
+  // Для простоты используем проверку через tr() - если STR_TODAY на русском, значит язык ru
+  const char *today = tr(STR_TODAY);
+  
+  if (strcmp(today, "Сегодня") == 0) return "ru";
+  if (strcmp(today, "Сёння") == 0) return "be";
+  if (strcmp(today, "Сьогодні") == 0) return "uk";
+  if (strcmp(today, "Dzisiaj") == 0) return "pl";
+  if (strcmp(today, "Heute") == 0) return "de";
+  if (strcmp(today, "Aujourd'hui") == 0) return "fr";
+  if (strcmp(today, "Hoy") == 0) return "es";
+  if (strcmp(today, "Oggi") == 0) return "it";
+  if (strcmp(today, "Vandaag") == 0) return "nl";
+  if (strcmp(today, "Bugün") == 0) return "tr";
+  if (strcmp(today, "今天") == 0) return "zh";
+  
+  return "en"; // По умолчанию английский
+}
+
 int geocoding_start(const char *city, GeoSearchCallback callback) {
   if (search_pid > 0 || city == NULL || callback == NULL || city[0] == '\0' ||
       strlen(city) >= 128) {
@@ -253,8 +275,8 @@ int geocoding_start(const char *city, GeoSearchCallback callback) {
   }
   const int length = snprintf(search_url, sizeof(search_url),
                               "https://geocoding-api.open-meteo.com/v1/search"
-                              "?name=%s&count=5&language=en&format=json",
-                              encoded);
+                              "?name=%s&count=5&language=%s&format=json",
+                              encoded, geocoding_language_code());
   if (length < 0 || (size_t)length >= sizeof(search_url)) {
     fprintf(stderr, "Geocoding: search URL is too long\n");
     return 0;

@@ -36,13 +36,17 @@ static inline int is_network_connected(void) {
   return connected;
 }
 
-/* Пробуждение спящего Wi-Fi без показа системного диалога (для запросов) */
+/* 
+ * Пробуждение спящего Wi-Fi (для принудительного обновления по кнопке).
+ * Может вызвать системный диалог подключения!
+ * Используйте только когда пользователь явно нажал кнопку обновления.
+ */
 static inline int ensure_network_connected(void) {
   if (is_network_connected()) {
     return 1;
   }
 
-  /* Пытаемся тихо поднять последнее известное Wi-Fi подключение */
+  /* Пытаемся поднять последнее известное Wi-Fi подключение */
   if (NetConnect2(NULL, 0) == 0) {
     return is_network_connected();
   }

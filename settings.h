@@ -20,6 +20,7 @@ typedef struct
   double longitude;
   int location_selected;
   int refresh_minutes;
+  char language[8];
 } WeatherSettings;
 
 /* Start editing a copy; live settings remain unchanged until saved. */

@@ -74,6 +74,22 @@ static const StringEntry strings[STR_COUNT] = {
     [STR_NO_TITLE] = {NULL, "(No title)"},
     [STR_UPDATED] = {NULL, "Updated"},
     [STR_NO_CALENDARS] = {NULL, "Calendars will appear after connecting"},
+       
+    // Погода
+    [STR_WEATHER_CLEAR] = {NULL, "Clear"},
+    [STR_WEATHER_PARTLY_CLOUDY] = {NULL, "Partly cloudy"},
+    [STR_WEATHER_VARIABLE_CLOUDS] = {NULL, "Variable clouds"},
+    [STR_WEATHER_OVERCAST] = {NULL, "Overcast"},
+    [STR_WEATHER_FOG] = {NULL, "Fog"},
+    [STR_WEATHER_DRIZZLE] = {NULL, "Drizzle"},
+    [STR_WEATHER_ICE_DRIZZLE] = {NULL, "Freezing drizzle"},
+    [STR_WEATHER_RAIN] = {NULL, "Rain"},
+    [STR_WEATHER_ICE_RAIN] = {NULL, "Freezing rain"},
+    [STR_WEATHER_SNOW] = {NULL, "Snow"},
+    [STR_WEATHER_SHOWER] = {NULL, "Rain shower"},
+    [STR_WEATHER_SNOWFALL] = {NULL, "Snowfall"},
+    [STR_WEATHER_THUNDERSTORM] = {NULL, "Thunderstorm"},
+    [STR_WEATHER_DEFAULT] = {NULL, "Weather"},
 };
 
 /* Application dictionaries for strings without a firmware key.
@@ -131,6 +147,22 @@ static const char *const lang_ru[STR_COUNT] = {
     [STR_NO_TITLE] = "(Без названия)",
     [STR_UPDATED] = "Обновлено",
     [STR_NO_CALENDARS] = "Календари появятся после подключения",
+     
+    // Погода
+    [STR_WEATHER_CLEAR] = "Ясно",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Малооблачно",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Переменная облачность",
+    [STR_WEATHER_OVERCAST] = "Пасмурно",
+    [STR_WEATHER_FOG] = "Туман",
+    [STR_WEATHER_DRIZZLE] = "Морось",
+    [STR_WEATHER_ICE_DRIZZLE] = "Ледяная морось",
+    [STR_WEATHER_RAIN] = "Дождь",
+    [STR_WEATHER_ICE_RAIN] = "Ледяной дождь",
+    [STR_WEATHER_SNOW] = "Снег",
+    [STR_WEATHER_SHOWER] = "Ливень",
+    [STR_WEATHER_SNOWFALL] = "Снегопад",
+    [STR_WEATHER_THUNDERSTORM] = "Гроза",
+    [STR_WEATHER_DEFAULT] = "Погода",
 };
 
 /* Belarusian */
@@ -184,6 +216,22 @@ static const char *const lang_be[STR_COUNT] = {
     [STR_NO_TITLE] = "(Без назвы)",
     [STR_UPDATED] = "Абноўлена",
     [STR_NO_CALENDARS] = "Каляндары з'явяцца пасля падключэння",
+    
+    // Надвор'е
+    [STR_WEATHER_CLEAR] = "Ясна",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Малавоблачна",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Пераменная воблачнасць",
+    [STR_WEATHER_OVERCAST] = "Пахмурна",
+    [STR_WEATHER_FOG] = "Туман",
+    [STR_WEATHER_DRIZZLE] = "Імжа",
+    [STR_WEATHER_ICE_DRIZZLE] = "Ледзяная імжа",
+    [STR_WEATHER_RAIN] = "Дождж",
+    [STR_WEATHER_ICE_RAIN] = "Ледзяны дождж",
+    [STR_WEATHER_SNOW] = "Снег",
+    [STR_WEATHER_SHOWER] = "Лівень",
+    [STR_WEATHER_SNOWFALL] = "Снегапад",
+    [STR_WEATHER_THUNDERSTORM] = "Навальніца",
+    [STR_WEATHER_DEFAULT] = "Надвор'е",
 };
 
 /* Ukrainian */
@@ -238,6 +286,21 @@ static const char *const lang_uk[STR_COUNT] = {
     [STR_NO_TITLE] = "(Без назви)",
     [STR_UPDATED] = "Оновлено",
     [STR_NO_CALENDARS] = "Календарі з'являться після підключення",
+    // Погода
+    [STR_WEATHER_CLEAR] = "Ясно",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Малохмарно",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Мінлива хмарність",
+    [STR_WEATHER_OVERCAST] = "Похмуро",
+    [STR_WEATHER_FOG] = "Туман",
+    [STR_WEATHER_DRIZZLE] = "Мряка",
+    [STR_WEATHER_ICE_DRIZZLE] = "Крижана мряка",
+    [STR_WEATHER_RAIN] = "Дощ",
+    [STR_WEATHER_ICE_RAIN] = "Крижаний дощ",
+    [STR_WEATHER_SNOW] = "Сніг",
+    [STR_WEATHER_SHOWER] = "Злива",
+    [STR_WEATHER_SNOWFALL] = "Снігопад",
+    [STR_WEATHER_THUNDERSTORM] = "Гроза",
+    [STR_WEATHER_DEFAULT] = "Погода",
 };
 
 /* Polish */
@@ -292,6 +355,21 @@ static const char *const lang_pl[STR_COUNT] = {
     [STR_NO_TITLE] = "(Bez tytułu)",
     [STR_UPDATED] = "Zaktualizowano",
     [STR_NO_CALENDARS] = "Kalendarze pojawią się po połączeniu",
+    // Pogoda
+    [STR_WEATHER_CLEAR] = "Bezchmurnie",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Częściowe zachmurzenie",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Zmienne zachmurzenie",
+    [STR_WEATHER_OVERCAST] = "Pochmurno",
+    [STR_WEATHER_FOG] = "Mgła",
+    [STR_WEATHER_DRIZZLE] = "Mżawka",
+    [STR_WEATHER_ICE_DRIZZLE] = "Marznąca mżawka",
+    [STR_WEATHER_RAIN] = "Deszcz",
+    [STR_WEATHER_ICE_RAIN] = "Marznący deszcz",
+    [STR_WEATHER_SNOW] = "Śnieg",
+    [STR_WEATHER_SHOWER] = "Przelotny deszcz",
+    [STR_WEATHER_SNOWFALL] = "Opady śniegu",
+    [STR_WEATHER_THUNDERSTORM] = "Burza",
+    [STR_WEATHER_DEFAULT] = "Pogoda",
 };
 
 /* German */
@@ -350,6 +428,21 @@ static const char *const lang_de[STR_COUNT] = {
     [STR_NO_TITLE] = "(Ohne Titel)",
     [STR_UPDATED] = "Aktualisiert",
     [STR_NO_CALENDARS] = "Kalender erscheinen nach dem Verbinden",
+    // Wetter
+    [STR_WEATHER_CLEAR] = "Klar",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Teilweise bewölkt",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Wechselnde Bewölkung",
+    [STR_WEATHER_OVERCAST] = "Bewölkt",
+    [STR_WEATHER_FOG] = "Nebel",
+    [STR_WEATHER_DRIZZLE] = "Nieselregen",
+    [STR_WEATHER_ICE_DRIZZLE] = "Eisiger Nieselregen",
+    [STR_WEATHER_RAIN] = "Regen",
+    [STR_WEATHER_ICE_RAIN] = "Eisregen",
+    [STR_WEATHER_SNOW] = "Schnee",
+    [STR_WEATHER_SHOWER] = "Schauer",
+    [STR_WEATHER_SNOWFALL] = "Schneefall",
+    [STR_WEATHER_THUNDERSTORM] = "Gewitter",
+    [STR_WEATHER_DEFAULT] = "Wetter",
 };
 
 /* French */
@@ -407,6 +500,21 @@ static const char *const lang_fr[STR_COUNT] = {
     [STR_NO_TITLE] = "(Sans titre)",
     [STR_UPDATED] = "Mis à jour",
     [STR_NO_CALENDARS] = "Les agendas apparaîtront après la connexion",
+    // Météo
+    [STR_WEATHER_CLEAR] = "Dégagé",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Partiellement nuageux",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Nuages variables",
+    [STR_WEATHER_OVERCAST] = "Couvert",
+    [STR_WEATHER_FOG] = "Brouillard",
+    [STR_WEATHER_DRIZZLE] = "Bruine",
+    [STR_WEATHER_ICE_DRIZZLE] = "Bruine verglaçante",
+    [STR_WEATHER_RAIN] = "Pluie",
+    [STR_WEATHER_ICE_RAIN] = "Pluie verglaçante",
+    [STR_WEATHER_SNOW] = "Neige",
+    [STR_WEATHER_SHOWER] = "Averse",
+    [STR_WEATHER_SNOWFALL] = "Chute de neige",
+    [STR_WEATHER_THUNDERSTORM] = "Orage",
+    [STR_WEATHER_DEFAULT] = "Météo",
 };
 
 /* Spanish */
@@ -461,6 +569,21 @@ static const char *const lang_es[STR_COUNT] = {
     [STR_NO_TITLE] = "(Sin título)",
     [STR_UPDATED] = "Actualizado",
     [STR_NO_CALENDARS] = "Los calendarios aparecerán tras conectar",
+    // Tiempo
+    [STR_WEATHER_CLEAR] = "Despejado",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Parcialmente nublado",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Nubes variables",
+    [STR_WEATHER_OVERCAST] = "Nublado",
+    [STR_WEATHER_FOG] = "Niebla",
+    [STR_WEATHER_DRIZZLE] = "Llovizna",
+    [STR_WEATHER_ICE_DRIZZLE] = "Llovizna helada",
+    [STR_WEATHER_RAIN] = "Lluvia",
+    [STR_WEATHER_ICE_RAIN] = "Lluvia helada",
+    [STR_WEATHER_SNOW] = "Nieve",
+    [STR_WEATHER_SHOWER] = "Chubasco",
+    [STR_WEATHER_SNOWFALL] = "Nevada",
+    [STR_WEATHER_THUNDERSTORM] = "Tormenta",
+    [STR_WEATHER_DEFAULT] = "Tiempo",
 };
 
 /* Italian */
@@ -517,6 +640,21 @@ static const char *const lang_it[STR_COUNT] = {
     [STR_NO_TITLE] = "(Senza titolo)",
     [STR_UPDATED] = "Aggiornato",
     [STR_NO_CALENDARS] = "I calendari appariranno dopo la connessione",
+    // Meteo
+    [STR_WEATHER_CLEAR] = "Sereno",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Parzialmente nuvoloso",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Nuvole variabili",
+    [STR_WEATHER_OVERCAST] = "Coperto",
+    [STR_WEATHER_FOG] = "Nebbia",
+    [STR_WEATHER_DRIZZLE] = "Pioviggine",
+    [STR_WEATHER_ICE_DRIZZLE] = "Pioviggine gelata",
+    [STR_WEATHER_RAIN] = "Pioggia",
+    [STR_WEATHER_ICE_RAIN] = "Pioggia gelata",
+    [STR_WEATHER_SNOW] = "Neve",
+    [STR_WEATHER_SHOWER] = "Rovescio",
+    [STR_WEATHER_SNOWFALL] = "Nevicata",
+    [STR_WEATHER_THUNDERSTORM] = "Temporale",
+    [STR_WEATHER_DEFAULT] = "Meteo",
 };
 
 /* Dutch */
@@ -570,6 +708,21 @@ static const char *const lang_nl[STR_COUNT] = {
     [STR_NO_TITLE] = "(Geen titel)",
     [STR_UPDATED] = "Bijgewerkt",
     [STR_NO_CALENDARS] = "Agenda's verschijnen na verbinden",
+    // Weer
+    [STR_WEATHER_CLEAR] = "Helder",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Gedeeltelijk bewolkt",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Variabele bewolking",
+    [STR_WEATHER_OVERCAST] = "Bewolkt",
+    [STR_WEATHER_FOG] = "Mist",
+    [STR_WEATHER_DRIZZLE] = "Motregen",
+    [STR_WEATHER_ICE_DRIZZLE] = "IJzelige motregen",
+    [STR_WEATHER_RAIN] = "Regen",
+    [STR_WEATHER_ICE_RAIN] = "IJsregen",
+    [STR_WEATHER_SNOW] = "Sneeuw",
+    [STR_WEATHER_SHOWER] = "Bui",
+    [STR_WEATHER_SNOWFALL] = "Sneeuwval",
+    [STR_WEATHER_THUNDERSTORM] = "Onweer",
+    [STR_WEATHER_DEFAULT] = "Weer",
 };
 
 /* Turkish */
@@ -623,6 +776,21 @@ static const char *const lang_tr[STR_COUNT] = {
     [STR_NO_TITLE] = "(Başlıksız)",
     [STR_UPDATED] = "Güncellendi",
     [STR_NO_CALENDARS] = "Takvimler bağlandıktan sonra görünecek",
+    // Hava durumu
+    [STR_WEATHER_CLEAR] = "Açık",
+    [STR_WEATHER_PARTLY_CLOUDY] = "Parçalı bulutlu",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "Değişken bulutlu",
+    [STR_WEATHER_OVERCAST] = "Kapalı",
+    [STR_WEATHER_FOG] = "Sis",
+    [STR_WEATHER_DRIZZLE] = "Çiseleme",
+    [STR_WEATHER_ICE_DRIZZLE] = "Donarak çiseleme",
+    [STR_WEATHER_RAIN] = "Yağmur",
+    [STR_WEATHER_ICE_RAIN] = "Dondurucu yağmur",
+    [STR_WEATHER_SNOW] = "Kar",
+    [STR_WEATHER_SHOWER] = "Sağanak",
+    [STR_WEATHER_SNOWFALL] = "Kar yağışı",
+    [STR_WEATHER_THUNDERSTORM] = "Gök gürültülü fırtına",
+    [STR_WEATHER_DEFAULT] = "Hava durumu",
 };
 
 /* Chinese (Simplified) */
@@ -670,6 +838,21 @@ static const char *const lang_zh[STR_COUNT] = {
     [STR_NO_TITLE] = "(无标题)",
     [STR_UPDATED] = "更新于",
     [STR_NO_CALENDARS] = "连接后将显示日历",
+    // 天气
+    [STR_WEATHER_CLEAR] = "晴",
+    [STR_WEATHER_PARTLY_CLOUDY] = "少云",
+    [STR_WEATHER_VARIABLE_CLOUDS] = "多云",
+    [STR_WEATHER_OVERCAST] = "阴",
+    [STR_WEATHER_FOG] = "雾",
+    [STR_WEATHER_DRIZZLE] = "毛毛雨",
+    [STR_WEATHER_ICE_DRIZZLE] = "冻毛毛雨",
+    [STR_WEATHER_RAIN] = "雨",
+    [STR_WEATHER_ICE_RAIN] = "冻雨",
+    [STR_WEATHER_SNOW] = "雪",
+    [STR_WEATHER_SHOWER] = "阵雨",
+    [STR_WEATHER_SNOWFALL] = "降雪",
+    [STR_WEATHER_THUNDERSTORM] = "雷暴",
+    [STR_WEATHER_DEFAULT] = "天气",
 };
 
 typedef struct {
@@ -734,4 +917,23 @@ const char *tr(StringId id) {
     return current_texts[id];
   }
   return entry->english;
+}
+
+const char *i18n_detect_system_language(void) {
+  const char *settings = GetLangText("@Settings");
+  if (settings == NULL) return "en";
+  
+  if (strcmp(settings, "Настройки") == 0) return "ru";
+  if (strcmp(settings, "Налады") == 0) return "be";
+  if (strcmp(settings, "Налаштування") == 0) return "uk";
+  if (strcmp(settings, "Ustawienia") == 0) return "pl";
+  if (strcmp(settings, "Einstellungen") == 0) return "de";
+  if (strcmp(settings, "Paramètres") == 0) return "fr";
+  if (strcmp(settings, "Ajustes") == 0) return "es";
+  if (strcmp(settings, "Impostazioni") == 0) return "it";
+  if (strcmp(settings, "Instellingen") == 0) return "nl";
+  if (strcmp(settings, "Ayarlar") == 0) return "tr";
+  if (strcmp(settings, "设置") == 0) return "zh";
+  
+  return "en";
 }

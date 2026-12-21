@@ -6,13 +6,14 @@
 #include "settings_store.h"
 #include "weather.h"
 #include <inkview.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
 #define BG_IMAGE_PATH "/mnt/ext1/applications/inkm_bg.png"
-#define BG_OFFSET_Y 230
+#define BG_OFFSET_Y 280
 
 /* Available on the device firmware, absent from SDK_481 headers. */
 extern void SetPanelInvert(int enabled) __attribute__((weak));
@@ -29,10 +30,16 @@ enum {
   WEATHER_HEIGHT = 270,
   CURRENCY_HEIGHT = 44,
   UPDATE_TIME_HEIGHT = 36,
-  REFRESH_BTN_OFFSET_X = 110,
-  REFRESH_BTN_Y = 155,
-  REFRESH_BTN_SIZE = 70,
-  GEAR_BTN_SIZE = 70
+
+  // Кнопки в заголовке (справа налево: шестерёнка, затем кнопка обновления)
+  GEAR_BTN_SIZE = 70,
+  GEAR_BTN_X_FROM_RIGHT = 55, // центр шестерёнки от правого края
+  REFRESH_BTN_SIZE = 50,
+  REFRESH_BTN_GAP = 20, // зазор между кнопками
+
+  // Для режима без сети
+  NO_CONNECTION_ICON_SIZE = 38,
+  REFRESH_ICON_SIZE = 70
 };
 
 static ifont *clock_font = NULL;
@@ -98,6 +105,36 @@ static void draw_clock(const char *text) {
                ALIGN_LEFT | VALIGN_TOP);
 }
 
+static void draw_no_connection_icon(int x, int y, int size, int color) {
+  // Рисуем три дуги Wi-Fi (символ сигнала)
+  const int center_x = x + size / 2;
+  const int center_y = y + size * 2 / 3;
+
+  // Три концентрические дуги (Wi-Fi символ)
+  for (int i = 1; i <= 3; i++) {
+    const int radius = size / 4 * i;
+    // Рисуем дугу от 210° до 330° (верхняя часть)
+    for (int angle = 210; angle <= 330; angle += 5) {
+      const double rad = angle * M_PI / 180.0;
+      const int px = center_x + (int)(radius * cos(rad));
+      const int py = center_y + (int)(radius * sin(rad));
+      FillArea(px, py, 3, 3, color);
+    }
+  }
+
+  // Центральная точка
+  FillArea(center_x - 3, center_y - 3, 6, 6, color);
+
+  // Перечеркивающая линия — диагональ через всю иконку (от угла к углу)
+  // Небольшой отступ (4px) от краёв для аккуратного вида
+  const int margin = 4;
+  DrawLine(x + margin, y + margin, x + size - margin, y + size - margin, color);
+  DrawLine(x + margin + 1, y + margin, x + size - margin + 1, y + size - margin,
+           color);
+  DrawLine(x + margin, y + margin + 1, x + size - margin, y + size - margin + 1,
+           color);
+}
+
 static void draw_date(const struct tm *local) {
   const int date_x = HEADER_X + CLOCK_WIDTH + DATE_GAP;
   const int date_width = ScreenWidth() - date_x - HEADER_RIGHT_MARGIN;
@@ -112,6 +149,17 @@ static void draw_date(const struct tm *local) {
   SetFont(date_font, foreground_color);
   DrawTextRect(date_x, DATE_Y + DAY_HEIGHT, date_width, DATE_LINE_HEIGHT,
                GetLangText(months[local->tm_mon]), ALIGN_LEFT | VALIGN_TOP);
+
+  // Компактная иконка Wi-Fi слева от дня недели
+  if (!is_network_connected()) {
+    const int wifi_y = DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT +
+                       (DATE_LINE_HEIGHT - NO_CONNECTION_ICON_SIZE) / 2;
+    const int wifi_x =
+        date_x - NO_CONNECTION_ICON_SIZE - 10; // 10px отступ слева от текста
+    draw_no_connection_icon(wifi_x, wifi_y, NO_CONNECTION_ICON_SIZE,
+                            foreground_color);
+  }
+
   DrawTextRect(date_x, DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT, date_width,
                DATE_LINE_HEIGHT, GetLangText(weekdays[local->tm_wday]),
                ALIGN_LEFT | VALIGN_TOP);
@@ -186,6 +234,69 @@ static void draw_settings_icon(void) {
     }
   }
 }
+static void draw_refresh_icon(int x, int y, int size, int color) {
+  // Рисуем круговую стрелку (символ обновления)
+  const int center_x = x + size / 2;
+  const int center_y = y + size / 2;
+  const int radius = size / 2 - 3;
+
+  // Круговая стрелка (примерно 270° дуги, от 30° до 300°)
+  for (int angle = 30; angle <= 300; angle += 3) {
+    const double rad = angle * M_PI / 180.0;
+    const int px = center_x + (int)(radius * cos(rad));
+    const int py = center_y + (int)(radius * sin(rad));
+    FillArea(px, py, 2, 2, color);
+  }
+
+  // === Стрелка в конце дуги (заполненный треугольник) ===
+  const double tip_angle = 300 * M_PI / 180.0;
+  const int tip_x = center_x + (int)(radius * cos(tip_angle));
+  const int tip_y = center_y + (int)(radius * sin(tip_angle));
+
+  // Направление "назад" по дуге (противоположно движению по часовой стрелке)
+  const double back_angle = tip_angle - M_PI / 2;
+  const int back_x = (int)(cos(back_angle) * 100);
+  const int back_y = (int)(sin(back_angle) * 100);
+
+  // Длина и ширина стрелки
+  const int arrow_len = 10;
+  const int arrow_width = 7;
+
+  // Основание стрелки
+  const int base_x = tip_x + back_x * arrow_len / 100;
+  const int base_y = tip_y + back_y * arrow_len / 100;
+
+  // Рисуем заполненный треугольник горизонтальными линиями
+  for (int i = 0; i <= arrow_len; i++) {
+    const double t = (double)i / arrow_len;
+    const int cx = (int)(tip_x + (base_x - tip_x) * t);
+    const int cy = (int)(tip_y + (base_y - tip_y) * t);
+    const int half_width = (int)(arrow_width * t / 2);
+
+    // Горизонтальная линия в этой точке
+    FillArea(cx - half_width, cy, half_width * 2 + 1, 2, color);
+  }
+}
+
+static void get_header_buttons_pos(int *gear_cx, int *gear_cy, int *refresh_cx,
+                                   int *refresh_cy) {
+  const int screen_w = ScreenWidth();
+  *gear_cx = screen_w - GEAR_BTN_X_FROM_RIGHT;
+  *gear_cy = DATE_Y + DAY_HEIGHT + 25;
+  *refresh_cx =
+      *gear_cx - GEAR_BTN_SIZE / 2 - REFRESH_BTN_GAP - REFRESH_BTN_SIZE / 2;
+  *refresh_cy = *gear_cy;
+}
+
+static void draw_header_refresh_button(void) {
+  int gear_cx, gear_cy, refresh_cx, refresh_cy;
+  get_header_buttons_pos(&gear_cx, &gear_cy, &refresh_cx, &refresh_cy);
+
+  // Рисуем круговую стрелку в центре кнопки
+  draw_refresh_icon(refresh_cx - REFRESH_BTN_SIZE / 2,
+                    refresh_cy - REFRESH_BTN_SIZE / 2, REFRESH_BTN_SIZE,
+                    foreground_color);
+}
 
 static void draw_last_update_time(int x, int y) {
   if (last_update_time <= 0 || weather_footer_font == NULL) {
@@ -202,50 +313,42 @@ static void draw_last_update_time(int x, int y) {
            tm_upd.tm_min, tm_upd.tm_mday, tm_upd.tm_mon + 1);
 
   SetFont(weather_footer_font, foreground_color);
-  DrawTextRect(x, y, ScreenWidth() - x, UPDATE_TIME_HEIGHT, buf,
-               ALIGN_RIGHT | VALIGN_MIDDLE);
+  DrawTextRect(x, y, ScreenWidth(), UPDATE_TIME_HEIGHT, buf,
+               ALIGN_RIGHT | VALIGN_TOP);
 }
 
 static void draw_header(const char *time_text, const struct tm *local) {
   const int header_width = ScreenWidth() - HEADER_X - HEADER_RIGHT_MARGIN;
   const int screen_h = ScreenHeight();
-  const int header_bottom = HEADER_Y + HEADER_HEIGHT;
 
   if (full_redraw) {
     ClearScreen();
     draw_background();
-  } else {
-    FillArea(HEADER_X, HEADER_Y, header_width, HEADER_HEIGHT, background_color);
-    if (bg_bitmap != NULL && BG_OFFSET_Y < header_bottom) {
-      SetClip(0, HEADER_Y, header_width, header_bottom - HEADER_Y);
-      draw_background();
-      SetClip(0, 0, header_width, screen_h);
+
+    draw_clock(time_text);
+    draw_date(local);
+    draw_battery();
+    draw_settings_icon();
+    draw_header_refresh_button();
+
+    const int y_btm_time = DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT;
+
+    // === ВСЕГДА рисуем кешированные данные, если они есть ===
+    if (weather_settings.location_selected && weather_has_cached_data()) {
+      configure_weather_view();
+      weather_draw();
     }
-  }
-
-  draw_clock(time_text);
-  draw_date(local);
-  draw_battery();
-  draw_settings_icon();
-
-  int y_btm_time = DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT;
-  if (full_redraw) {
-    if (is_network_connected()) {
-      if (weather_settings.location_selected) {
-        configure_weather_view();
-        weather_draw();
+    {
+      CurrencyRates dummy;
+      if (currency_get_rates(&dummy)) {
+        currency_draw(10, y_btm_time, header_width, weather_footer_font,
+                      foreground_color);
       }
-      currency_draw(10, y_btm_time, header_width, weather_footer_font,
-                    foreground_color);
-    } else {
-      SetFont(date_font, foreground_color);
-      DrawTextRect(0, y_btm_time, header_width, WEATHER_HEIGHT, "Нет связи",
-                   ALIGN_LEFT | VALIGN_TOP);
     }
 
-    draw_last_update_time(10, y_btm_time + UPDATE_TIME_HEIGHT + 10);
+    draw_last_update_time(0, y_btm_time + UPDATE_TIME_HEIGHT + 15);
 
-    /* Локальный календарь на текущий месяц, прижатый к нижнему краю */
+    // Локальный календарь на текущий месяц, прижатый к нижнему краю
     const int cal_h = 520;
     const int bottom_margin = 30;
     const int min_cal_y = HEADER_Y + UPDATE_TIME_HEIGHT + 5;
@@ -271,7 +374,12 @@ static void draw_header(const char *time_text, const struct tm *local) {
     FullUpdate();
     full_redraw = 0;
   } else {
-    PartialUpdate(HEADER_X, HEADER_Y, header_width, HEADER_HEIGHT);
+    // === ЧАСТИЧНОЕ ОБНОВЛЕНИЕ (только смена минуты) ===
+    // Очищаем ТОЛЬКО область часов, не трогая валюту и дату
+    const int clock_height = 150;
+    FillArea(HEADER_X, HEADER_Y, CLOCK_WIDTH, clock_height, background_color);
+    draw_clock(time_text);
+    PartialUpdate(HEADER_X, HEADER_Y, CLOCK_WIDTH, clock_height);
   }
 }
 
@@ -336,12 +444,41 @@ static void trigger_data_update(void) {
   if (is_refreshing) {
     return;
   }
-  if (!ensure_network_connected()) {
+  // Тихая проверка: если сети нет, просто рисуем "Нет связи"
+  // без попыток системного подключения (которые могут вызвать диалог)
+  if (!is_network_connected()) {
     full_redraw = 1;
     update_clock();
     return;
   }
 
+  is_refreshing = 1;
+  last_update_time = time(NULL);
+
+  if (weather_settings.location_selected) {
+    weather_refresh();
+  }
+  currency_update();
+
+  SetHardTimer("refresh-reset", reset_refresh_flag, 30000);
+  full_redraw = 1;
+  update_clock();
+}
+
+static void force_update_with_connection(void) {
+  if (is_refreshing) {
+    return;
+  }
+
+  // Пытаемся подключиться к сети (может вызвать системный диалог)
+  if (!ensure_network_connected()) {
+    // Если не удалось подключиться, просто перерисовываем
+    full_redraw = 1;
+    update_clock();
+    return;
+  }
+
+  // Сеть подключена, обновляем данные
   is_refreshing = 1;
   last_update_time = time(NULL);
 
@@ -383,6 +520,15 @@ static void apply_weather_settings(void) {
   weather_set_active(foreground && !settings_visible);
 }
 
+static void apply_language_settings(void) {
+  if (weather_settings.language[0] == '\0' || 
+      strcmp(weather_settings.language, "auto") == 0) {
+    i18n_set_language(i18n_detect_system_language());
+  } else {
+    i18n_set_language(weather_settings.language);
+  }
+}
+
 static void toggle_fullscreen(void) {
   panel_visible = !panel_visible;
   SetPanelType(panel_visible ? PANEL_ENABLED : PANEL_DISABLED);
@@ -400,12 +546,13 @@ static void open_settings(void) {
 
 static void close_settings(int saved) {
   settings_visible = 0;
-  if (saved) {
+   if (saved) {
     const WeatherSettings *draft = settings_get_draft();
     if (draft != NULL) {
       weather_settings = *draft;
       settings_store_save(&weather_settings);
       apply_weather_settings();
+      apply_language_settings();
       schedule_periodic_update();
     }
   } else {
@@ -430,29 +577,38 @@ static void handle_pointer_up(int x, int y) {
     return;
   }
 
-  const int screen_w = ScreenWidth();
-  const int refresh_cx = screen_w - REFRESH_BTN_OFFSET_X;
-  const int gear_cx = screen_w - HEADER_RIGHT_MARGIN - 20;
-  const int btn_y = HEADER_Y + REFRESH_BTN_Y;
+  int gear_cx, gear_cy, refresh_cx, refresh_cy;
+  get_header_buttons_pos(&gear_cx, &gear_cy, &refresh_cx, &refresh_cy);
 
-  /* Кнопка обновления */
-  if (x >= refresh_cx - REFRESH_BTN_SIZE / 2 &&
-      x < refresh_cx + REFRESH_BTN_SIZE / 2 &&
-      y >= btn_y - REFRESH_BTN_SIZE / 2 && y < btn_y + REFRESH_BTN_SIZE / 2) {
-    trigger_data_update();
+  /* Кнопка обновления (всегда в заголовке слева от шестерёнки) */
+  // Зона нажатия чуть больше визуальной кнопки для удобства
+  const int refresh_hit_padding = 10;
+  if (x >= refresh_cx - REFRESH_BTN_SIZE / 2 - refresh_hit_padding &&
+      x < refresh_cx + REFRESH_BTN_SIZE / 2 + refresh_hit_padding &&
+      y >= refresh_cy - REFRESH_BTN_SIZE / 2 - refresh_hit_padding &&
+      y < refresh_cy + REFRESH_BTN_SIZE / 2 + refresh_hit_padding) {
+    if (is_network_connected()) {
+      trigger_data_update();
+    } else {
+      force_update_with_connection();
+    }
     return;
   }
 
   /* Кнопка настроек (шестерёнка) */
   if (x >= gear_cx - GEAR_BTN_SIZE / 2 && x < gear_cx + GEAR_BTN_SIZE / 2 &&
-      y >= btn_y - GEAR_BTN_SIZE / 2 && y < btn_y + GEAR_BTN_SIZE / 2) {
+      y >= gear_cy - GEAR_BTN_SIZE / 2 && y < gear_cy + GEAR_BTN_SIZE / 2) {
     open_settings();
     return;
   }
 
   /* Тап по иконке обновления внутри виджета погоды */
   if (weather_settings.location_selected && weather_handle_tap(x, y)) {
-    trigger_data_update();
+    if (is_network_connected()) {
+      trigger_data_update();
+    } else {
+      force_update_with_connection();
+    }
     return;
   }
 
@@ -530,6 +686,15 @@ static int main_handler(int type, int par1, int par2) {
 
     if (settings_store_load(&weather_settings) == 1) {
       apply_weather_settings();
+      apply_language_settings();
+    } else {
+      // Если настройки не загружены, определяем системный язык
+      i18n_set_language(i18n_detect_system_language());
+    }
+    // Читаем время последнего обновления из кеша погоды
+    time_t weather_upd = weather_get_last_update_time();
+    if (weather_upd > last_update_time) {
+      last_update_time = weather_upd;
     }
 
     schedule_periodic_update();

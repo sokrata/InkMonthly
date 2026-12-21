@@ -57,6 +57,23 @@ typedef enum {
   STR_NO_TITLE,
   STR_UPDATED,
   STR_NO_CALENDARS,
+  
+  // Описания погоды
+  STR_WEATHER_CLEAR,
+  STR_WEATHER_PARTLY_CLOUDY,
+  STR_WEATHER_VARIABLE_CLOUDS,
+  STR_WEATHER_OVERCAST,
+  STR_WEATHER_FOG,
+  STR_WEATHER_DRIZZLE,
+  STR_WEATHER_ICE_DRIZZLE,
+  STR_WEATHER_RAIN,
+  STR_WEATHER_ICE_RAIN,
+  STR_WEATHER_SNOW,
+  STR_WEATHER_SHOWER,
+  STR_WEATHER_SNOWFALL,
+  STR_WEATHER_THUNDERSTORM,
+  STR_WEATHER_DEFAULT,
+  
   STR_COUNT
 } StringId;
 
@@ -66,5 +83,9 @@ const char *tr(StringId id);
 /* Select the application dictionary by firmware language code, e.g. "ru".
    The code is not retained; unknown codes fall back to English. */
 void i18n_set_language(const char *code);
+
+/* Detect system language from firmware translations.
+   Returns language code like "ru", "be", "en", etc. */
+const char *i18n_detect_system_language(void);
 
 #endif
