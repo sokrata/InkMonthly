@@ -6,7 +6,7 @@
 typedef struct {
   double usd_to_byn;
   double eur_to_byn;
-  double rub1000_to_byn;
+  double rub100_to_byn;
   int valid;
 } CurrencyRates;
 

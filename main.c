@@ -150,16 +150,6 @@ static void draw_date(const struct tm *local) {
   DrawTextRect(date_x, DATE_Y + DAY_HEIGHT, date_width, DATE_LINE_HEIGHT,
                GetLangText(months[local->tm_mon]), ALIGN_LEFT | VALIGN_TOP);
 
-  // Компактная иконка Wi-Fi слева от дня недели
-  if (!is_network_connected()) {
-    const int wifi_y = DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT +
-                       (DATE_LINE_HEIGHT - NO_CONNECTION_ICON_SIZE) / 2;
-    const int wifi_x =
-        date_x - NO_CONNECTION_ICON_SIZE - 10; // 10px отступ слева от текста
-    draw_no_connection_icon(wifi_x, wifi_y, NO_CONNECTION_ICON_SIZE,
-                            foreground_color);
-  }
-
   DrawTextRect(date_x, DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT, date_width,
                DATE_LINE_HEIGHT, GetLangText(weekdays[local->tm_wday]),
                ALIGN_LEFT | VALIGN_TOP);
@@ -332,6 +322,7 @@ static void draw_header(const char *time_text, const struct tm *local) {
     draw_header_refresh_button();
 
     const int y_btm_time = DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT;
+    const int net_connected = is_network_connected();
 
     // === ВСЕГДА рисуем кешированные данные, если они есть ===
     if (weather_settings.location_selected && weather_has_cached_data()) {
@@ -344,6 +335,18 @@ static void draw_header(const char *time_text, const struct tm *local) {
         currency_draw(10, y_btm_time, header_width, weather_footer_font,
                       foreground_color);
       }
+    }
+
+    // === Иконка "Нет связи" в области данных (рядом с погодой/курсами) ===
+    // Компактная иконка Wi-Fi слева от дня недели
+    if (!net_connected) {
+      const int date_x = HEADER_X + CLOCK_WIDTH + DATE_GAP;
+      const int wifi_y = DATE_Y + DAY_HEIGHT + DATE_LINE_HEIGHT +
+                         (DATE_LINE_HEIGHT - NO_CONNECTION_ICON_SIZE) / 2;
+      const int wifi_x =
+          date_x - NO_CONNECTION_ICON_SIZE - 10; // 10px отступ слева от текста
+      draw_no_connection_icon(wifi_x, wifi_y, NO_CONNECTION_ICON_SIZE,
+                              foreground_color);
     }
 
     draw_last_update_time(0, y_btm_time + UPDATE_TIME_HEIGHT + 15);
@@ -521,7 +524,7 @@ static void apply_weather_settings(void) {
 }
 
 static void apply_language_settings(void) {
-  if (weather_settings.language[0] == '\0' || 
+  if (weather_settings.language[0] == '\0' ||
       strcmp(weather_settings.language, "auto") == 0) {
     i18n_set_language(i18n_detect_system_language());
   } else {
@@ -546,7 +549,7 @@ static void open_settings(void) {
 
 static void close_settings(int saved) {
   settings_visible = 0;
-   if (saved) {
+  if (saved) {
     const WeatherSettings *draft = settings_get_draft();
     if (draft != NULL) {
       weather_settings = *draft;

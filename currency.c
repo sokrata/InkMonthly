@@ -73,7 +73,7 @@ static void parse_currency_file(void) {
     if (usd > 0.0 && eur > 0.0 && rub > 0.0) {
       cached_rates.usd_to_byn = 1.0 / usd;
       cached_rates.eur_to_byn = 1.0 / eur;
-      cached_rates.rub1000_to_byn = 1000.0 / rub;
+      cached_rates.rub100_to_byn = 100.0 / rub;
       cached_rates.valid = 1;
       last_loaded_mtime = st.st_mtime;
     }
@@ -155,8 +155,8 @@ void currency_draw(int x, int y, int w, ifont *font, int foreground_color) {
   }
 
   char line[128];
-  snprintf(line, sizeof(line), "USD: %.2f  |  EUR: %.2f  |  1000 RUB: %.2f BYN",
-           r.usd_to_byn, r.eur_to_byn, r.rub1000_to_byn);
+  snprintf(line, sizeof(line), "USD: %.2f  |  EUR: %.2f  |  100 RUB: %.2f BYN",
+           r.usd_to_byn, r.eur_to_byn, r.rub100_to_byn);
 
   SetFont(font, foreground_color);
   DrawTextRect(x, y, w, 42, line, ALIGN_LEFT | VALIGN_MIDDLE);
