@@ -288,7 +288,7 @@ static void draw_header_refresh_button(void) {
                     foreground_color);
 }
 
-static void draw_last_update_time(int x, int y) {
+static void draw_last_update_time(int x, int y, int w) {
   if (last_update_time <= 0 || weather_footer_font == NULL) {
     return;
   }
@@ -299,12 +299,11 @@ static void draw_last_update_time(int x, int y) {
   }
 
   char buf[64];
-  snprintf(buf, sizeof(buf), "Обновлено: %02d:%02d %02d.%02d", tm_upd.tm_hour,
-           tm_upd.tm_min, tm_upd.tm_mday, tm_upd.tm_mon + 1);
+  snprintf(buf, sizeof(buf), "Обновлено: %02d.%02d %02d:%02d", tm_upd.tm_mday,
+           tm_upd.tm_mon + 1, tm_upd.tm_hour, tm_upd.tm_min);
 
   SetFont(weather_footer_font, foreground_color);
-  DrawTextRect(x, y, ScreenWidth(), UPDATE_TIME_HEIGHT, buf,
-               ALIGN_RIGHT | VALIGN_TOP);
+  DrawTextRect(x, y, w, UPDATE_TIME_HEIGHT, buf, ALIGN_RIGHT | VALIGN_TOP);
 }
 
 static void draw_header(const char *time_text, const struct tm *local) {
@@ -332,7 +331,7 @@ static void draw_header(const char *time_text, const struct tm *local) {
     {
       CurrencyRates dummy;
       if (currency_get_rates(&dummy)) {
-        currency_draw(10, y_btm_time, header_width, weather_footer_font,
+        currency_draw(HEADER_X, y_btm_time, header_width, weather_footer_font,
                       foreground_color);
       }
     }
@@ -349,7 +348,7 @@ static void draw_header(const char *time_text, const struct tm *local) {
                               foreground_color);
     }
 
-    draw_last_update_time(0, y_btm_time + UPDATE_TIME_HEIGHT + 15);
+    draw_last_update_time(HEADER_X, y_btm_time + UPDATE_TIME_HEIGHT + 15, header_width);
 
     // Локальный календарь на текущий месяц, прижатый к нижнему краю
     const int cal_h = 520;
